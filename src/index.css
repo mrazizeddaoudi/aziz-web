@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-deep: #123C32;
+  --color-emerald-night: #0B2620;
+  --color-emerald-soft: #1B5245;
+  --color-gold-antique: #B99A62;
+  --color-gold-light: #D4BA87;
+  --color-gold-muted: #937A4B;
+  --color-ivory-warm: #F5F0E6;
+  --color-ivory-card: #FAF7F1;
+  --color-ivory-deep: #E9E2D4;
+  --color-stone-grey: #777B78;
+  --color-charcoal: #191D1B;
+  --color-charcoal-soft: #232926;
+
+  --font-serif-en: "Cormorant Garamond", Georgia, serif;
+  --font-sans-en: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif-ar: "Amiri", "Traditional Arabic", Georgia, serif;
+  --font-sans-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono-meta: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F5F0E6;
+    color: #191D1B;
+  }
+
+  html[lang="en"] body {
+    font-family: var(--font-sans-en);
+  }
+
+  html[lang="ar"] body {
+    font-family: var(--font-sans-ar);
+  }
+
+  html[lang="en"] .font-editorial {
+    font-family: var(--font-serif-en);
+  }
+
+  html[lang="ar"] .font-editorial {
+    font-family: var(--font-serif-ar);
+    line-height: 1.45;
+  }
+
+  .font-tabular {
+    font-family: var(--font-mono-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Moroccan subtle zellige geometric pattern background */
+  .moroccan-lattice {
+    background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23B99A62' stroke-width='0.7' stroke-opacity='0.22'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 96px 96px;
+  }
+
+  .moroccan-lattice-subtle {
+    background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23123C32' stroke-width='0.6' stroke-opacity='0.06'%3E%3Cpolygon points='60,10 74,46 110,60 74,74 60,110 46,74 10,60 46,46'/%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+  }
+
+  .moroccan-arch-top {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+  }
+
+  /* Slow ambient geometric drift */
+  @keyframes lattice-drift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(-12px, 12px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .animate-lattice-drift {
+    animation: lattice-drift 36s ease-in-out infinite;
+  }
+
+  /* Balanced headlines */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Accessible focus ring */
+  *:focus-visible {
+    outline: 2px solid #B99A62;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-lattice-drift {
+    animation: none !important;
+  }
+}
+
+/* Dedicated clean print stylesheet for Bilingual CV PDF Export */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body,
+  main {
+    background: #ffffff !important;
+    color: #191D1B !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-cv-only {
+    display: block !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

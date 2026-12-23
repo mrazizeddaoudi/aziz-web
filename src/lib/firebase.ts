@@ -1,0 +1,500 @@
+import { initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  getFirestore,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import firebaseConfig from '../../firebase-applet-config.json';
+import {
+  ContactMessage,
+  ExperienceItem,
+  PortfolioData,
+  ProjectItem,
+  SiteProfile,
+  SkillItem,
+  SocialLink,
+  StudioItem,
+} from '../types/portfolio';
+import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultData';
+
+export const ADMIN_EMAIL = 'mr.azizeddaoudi@gmail.com';
+
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error:', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+export async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'siteConfig', 'main'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+
+export function isVerifiedAdminUser(): boolean {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) return false;
+  return user.email === ADMIN_EMAIL;
+}
+
+export async function signInAdmin() {
+  return signInWithPopup(auth, googleProvider);
+}
+
+export async function signOutAdmin() {
+  return signOut(auth);
+}
+
+function safeId(raw: string): string {
+  const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 100);
+  return cleaned.length > 0 ? cleaned : `item-${Date.now()}`;
+}
+
+function clampOrder(raw: unknown): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return 0;
+  return Math.min(1000, Math.max(0, Math.round(num)));
+}
+
+export function safeHref(raw: string | undefined | null, allowMailto = false): string {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('https://')) return trimmed;
+  if (allowMailto && trimmed.startsWith('mailto:')) return trimmed;
+  return '';
+}
+
+export async function fetchAllSocialLinksForAdmin(): Promise<SocialLink[]> {
+  const path = 'socialLinks';
+  try {
+    const q = query(collection(db, path), orderBy('order', 'asc'), limit(20));
+    const snap = await getDocs(q);
+    return snap.empty
+      ? DEFAULT_PORTFOLIO_DATA.socialLinks
+      : snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SocialLink, 'id'>) }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchPortfolioData(): Promise<PortfolioData> {
+  const results = await Promise.allSettled([
+    getDoc(doc(db, 'siteConfig', 'main')),
+    getDocs(
+      query(
+        collection(db, 'experiences'),
+        where('order', '>=', 0),
+        orderBy('order', 'asc'),
+        limit(50)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, 'projects'),
+        where('order', '>=', 0),
+        orderBy('order', 'asc'),
+        limit(50)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, 'studioItems'),
+        where('order', '>=', 0),
+        orderBy('order', 'asc'),
+        limit(60)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, 'skills'),
+        where('order', '>=', 0),
+        orderBy('order', 'asc'),
+        limit(80)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, 'socialLinks'),
+        where('visible', '==', true),
+        limit(20)
+      )
+    ),
+  ]);
+
+  const [profileRes, expRes, projRes, studioRes, skillRes, socialRes] = results;
+
+  const profile: SiteProfile =
+    profileRes.status === 'fulfilled' && profileRes.value.exists()
+      ? ({ ...DEFAULT_PORTFOLIO_DATA.profile, ...profileRes.value.data() } as SiteProfile)
+      : DEFAULT_PORTFOLIO_DATA.profile;
+
+  const experiences: ExperienceItem[] =
+    expRes.status === 'fulfilled' && !expRes.value.empty
+      ? expRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ExperienceItem, 'id'>),
+        }))
+      : DEFAULT_PORTFOLIO_DATA.experiences;
+
+  const projects: ProjectItem[] =
+    projRes.status === 'fulfilled' && !projRes.value.empty
+      ? projRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ProjectItem, 'id'>),
+        }))
+      : DEFAULT_PORTFOLIO_DATA.projects;
+
+  const studioItems: StudioItem[] =
+    studioRes.status === 'fulfilled' && !studioRes.value.empty
+      ? studioRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<StudioItem, 'id'>),
+        }))
+      : DEFAULT_PORTFOLIO_DATA.studioItems;
+
+  const skills: SkillItem[] =
+    skillRes.status === 'fulfilled' && !skillRes.value.empty
+      ? skillRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<SkillItem, 'id'>),
+        }))
+      : DEFAULT_PORTFOLIO_DATA.skills;
+
+  const socialLinks: SocialLink[] =
+    socialRes.status === 'fulfilled' && !socialRes.value.empty
+      ? socialRes.value.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<SocialLink, 'id'>),
+          }))
+          .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+      : DEFAULT_PORTFOLIO_DATA.socialLinks;
+
+  return { profile, experiences, projects, studioItems, skills, socialLinks };
+}
+
+export async function saveSiteProfile(profile: SiteProfile) {
+  const path = 'siteConfig/main';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'main'), {
+      fullNameEn: profile.fullNameEn.slice(0, 120),
+      fullNameAr: profile.fullNameAr.slice(0, 120),
+      sloganEn: profile.sloganEn.slice(0, 200),
+      sloganAr: profile.sloganAr.slice(0, 200),
+      heroTitleEn: (profile.heroTitleEn || '').slice(0, 200),
+      heroTitleAr: (profile.heroTitleAr || '').slice(0, 200),
+      heroSubtitleEn: (profile.heroSubtitleEn || '').slice(0, 600),
+      heroSubtitleAr: (profile.heroSubtitleAr || '').slice(0, 600),
+      aboutTitleEn: (profile.aboutTitleEn || '').slice(0, 200),
+      aboutTitleAr: (profile.aboutTitleAr || '').slice(0, 200),
+      aboutBioEn: (profile.aboutBioEn || '').slice(0, 4000),
+      aboutBioAr: (profile.aboutBioAr || '').slice(0, 4000),
+      quoteEn: (profile.quoteEn || '').slice(0, 500),
+      quoteAr: (profile.quoteAr || '').slice(0, 500),
+      locationEn: (profile.locationEn || '').slice(0, 120),
+      locationAr: (profile.locationAr || '').slice(0, 120),
+      cvUrlEn: (profile.cvUrlEn || '').slice(0, 500),
+      cvUrlAr: (profile.cvUrlAr || '').slice(0, 500),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveExperience(item: ExperienceItem) {
+  const id = safeId(item.id);
+  const path = `experiences/${id}`;
+  try {
+    await setDoc(doc(db, 'experiences', id), {
+      company: item.company.slice(0, 160),
+      roleEn: item.roleEn.slice(0, 160),
+      roleAr: item.roleAr.slice(0, 160),
+      durationEn: item.durationEn.slice(0, 80),
+      durationAr: item.durationAr.slice(0, 80),
+      periodLabelEn: (item.periodLabelEn || '').slice(0, 100),
+      periodLabelAr: (item.periodLabelAr || '').slice(0, 100),
+      summaryEn: (item.summaryEn || '').slice(0, 1200),
+      summaryAr: (item.summaryAr || '').slice(0, 1200),
+      sectorEn: (item.sectorEn || '').slice(0, 120),
+      sectorAr: (item.sectorAr || '').slice(0, 120),
+      order: clampOrder(item.order),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteExperience(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'experiences', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `experiences/${cleanId}`);
+  }
+}
+
+export async function saveProject(item: ProjectItem) {
+  const id = safeId(item.id);
+  const path = `projects/${id}`;
+  try {
+    await setDoc(doc(db, 'projects', id), {
+      slug: safeId(item.slug || item.name.toLowerCase()),
+      name: item.name.slice(0, 160),
+      category: item.category,
+      status: item.status,
+      domainLabelEn: (item.domainLabelEn || '').slice(0, 120),
+      domainLabelAr: (item.domainLabelAr || '').slice(0, 120),
+      summaryEn: item.summaryEn.slice(0, 600),
+      summaryAr: item.summaryAr.slice(0, 600),
+      detailsEn: (item.detailsEn || '').slice(0, 3000),
+      detailsAr: (item.detailsAr || '').slice(0, 3000),
+      url: (item.url || '').slice(0, 400),
+      imageUrl: (item.imageUrl || '').slice(0, 500),
+      mockupKey: (item.mockupKey || '').slice(0, 80),
+      techStack: (item.techStack || []).slice(0, 12).map((s) => String(s).slice(0, 50)),
+      featured: Boolean(item.featured),
+      order: clampOrder(item.order),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteProject(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'projects', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `projects/${cleanId}`);
+  }
+}
+
+export async function saveStudioItem(item: StudioItem) {
+  const id = safeId(item.id);
+  const path = `studioItems/${id}`;
+  try {
+    await setDoc(doc(db, 'studioItems', id), {
+      titleEn: item.titleEn.slice(0, 160),
+      titleAr: item.titleAr.slice(0, 160),
+      category: item.category,
+      mediaType: item.mediaType,
+      mediaUrl: (item.mediaUrl || '').slice(0, 500),
+      captionEn: (item.captionEn || '').slice(0, 1500),
+      captionAr: (item.captionAr || '').slice(0, 1500),
+      studyKey: (item.studyKey || '').slice(0, 80),
+      featured: Boolean(item.featured),
+      order: clampOrder(item.order),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteStudioItem(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'studioItems', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `studioItems/${cleanId}`);
+  }
+}
+
+export async function saveSkill(item: SkillItem) {
+  const id = safeId(item.id);
+  const path = `skills/${id}`;
+  try {
+    await setDoc(doc(db, 'skills', id), {
+      group: item.group,
+      labelEn: item.labelEn.slice(0, 120),
+      labelAr: item.labelAr.slice(0, 120),
+      noteEn: (item.noteEn || '').slice(0, 400),
+      noteAr: (item.noteAr || '').slice(0, 400),
+      order: clampOrder(item.order),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteSkill(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'skills', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `skills/${cleanId}`);
+  }
+}
+
+export async function saveSocialLink(item: SocialLink) {
+  const id = safeId(item.id);
+  const path = `socialLinks/${id}`;
+  try {
+    await setDoc(doc(db, 'socialLinks', id), {
+      platform: item.platform.slice(0, 60),
+      labelEn: item.labelEn.slice(0, 80),
+      labelAr: item.labelAr.slice(0, 80),
+      url: (item.url || '').slice(0, 400),
+      handle: (item.handle || '').slice(0, 120),
+      visible: Boolean(item.visible),
+      order: clampOrder(item.order),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteSocialLink(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'socialLinks', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `socialLinks/${cleanId}`);
+  }
+}
+
+export async function submitContactMessage(payload: {
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  body: string;
+}) {
+  const id = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const path = `messages/${id}`;
+  try {
+    await setDoc(doc(db, 'messages', id), {
+      senderName: payload.senderName.trim().slice(0, 120),
+      senderEmail: payload.senderEmail.trim().slice(0, 160),
+      subject: payload.subject.trim().slice(0, 200),
+      body: payload.body.trim().slice(0, 3000),
+      status: 'unread',
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function fetchContactMessages(): Promise<ContactMessage[]> {
+  const path = 'messages';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(50));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        senderName: String(data.senderName || ''),
+        senderEmail: String(data.senderEmail || ''),
+        subject: String(data.subject || ''),
+        body: String(data.body || ''),
+        status: (data.status || 'unread') as 'unread' | 'read' | 'archived',
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : null,
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateMessageStatus(id: string, status: 'unread' | 'read' | 'archived') {
+  const cleanId = safeId(id);
+  try {
+    await updateDoc(doc(db, 'messages', cleanId), { status });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `messages/${cleanId}`);
+  }
+}
+
+export async function deleteContactMessage(id: string) {
+  const cleanId = safeId(id);
+  try {
+    await deleteDoc(doc(db, 'messages', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `messages/${cleanId}`);
+  }
+}
+
+export async function seedBaselineToFirestore() {
+  await saveSiteProfile(DEFAULT_PORTFOLIO_DATA.profile);
+  await Promise.all([
+    ...DEFAULT_PORTFOLIO_DATA.experiences.map((item) => saveExperience(item)),
+    ...DEFAULT_PORTFOLIO_DATA.projects.map((item) => saveProject(item)),
+    ...DEFAULT_PORTFOLIO_DATA.studioItems.map((item) => saveStudioItem(item)),
+    ...DEFAULT_PORTFOLIO_DATA.skills.map((item) => saveSkill(item)),
+    ...DEFAULT_PORTFOLIO_DATA.socialLinks.map((item) => saveSocialLink(item)),
+  ]);
+}

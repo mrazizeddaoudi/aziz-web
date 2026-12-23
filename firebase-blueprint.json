@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Editable bilingual profile, biography, and CV configuration for Aziz Eddaoudi",
+      "type": "object",
+      "properties": {
+        "fullNameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fullNameAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sloganEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "sloganAr": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroTitleEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroTitleAr": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroSubtitleEn": { "type": "string", "maxLength": 600 },
+        "heroSubtitleAr": { "type": "string", "maxLength": 600 },
+        "aboutTitleEn": { "type": "string", "maxLength": 200 },
+        "aboutTitleAr": { "type": "string", "maxLength": 200 },
+        "aboutBioEn": { "type": "string", "maxLength": 4000 },
+        "aboutBioAr": { "type": "string", "maxLength": 4000 },
+        "quoteEn": { "type": "string", "maxLength": 500 },
+        "quoteAr": { "type": "string", "maxLength": 500 },
+        "locationEn": { "type": "string", "maxLength": 120 },
+        "locationAr": { "type": "string", "maxLength": 120 },
+        "cvUrlEn": { "type": "string", "maxLength": 500 },
+        "cvUrlAr": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullNameEn", "fullNameAr", "sloganEn", "sloganAr", "updatedAt"]
+    },
+    "ExperienceItem": {
+      "title": "ExperienceItem",
+      "description": "Field work or excavator operator experience entry",
+      "type": "object",
+      "properties": {
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "roleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "roleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "durationEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationAr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "periodLabelEn": { "type": "string", "maxLength": 100 },
+        "periodLabelAr": { "type": "string", "maxLength": 100 },
+        "summaryEn": { "type": "string", "maxLength": 1200 },
+        "summaryAr": { "type": "string", "maxLength": 1200 },
+        "sectorEn": { "type": "string", "maxLength": 120 },
+        "sectorAr": { "type": "string", "maxLength": 120 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["company", "roleEn", "roleAr", "durationEn", "durationAr", "order", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Digital project, experiment, or concept in the Projects Lab",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["web", "ecommerce", "ai", "digital-products", "creative", "future-ideas"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Idea", "In Development", "Launched"]
+        },
+        "domainLabelEn": { "type": "string", "maxLength": 120 },
+        "domainLabelAr": { "type": "string", "maxLength": 120 },
+        "summaryEn": { "type": "string", "maxLength": 600 },
+        "summaryAr": { "type": "string", "maxLength": 600 },
+        "detailsEn": { "type": "string", "maxLength": 3000 },
+        "detailsAr": { "type": "string", "maxLength": 3000 },
+        "url": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "mockupKey": { "type": "string", "maxLength": 80 },
+        "techStack": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "category", "status", "summaryEn", "summaryAr", "order", "updatedAt"]
+    },
+    "StudioItem": {
+      "title": "StudioItem",
+      "description": "Creative studio gallery artwork, field photo, video link, or literary piece",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["field-media", "digital-design", "apparel", "branding", "moroccan-geometry", "poetry"]
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video", "text", "svg-study"] },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "captionEn": { "type": "string", "maxLength": 1500 },
+        "captionAr": { "type": "string", "maxLength": 1500 },
+        "studyKey": { "type": "string", "maxLength": 80 },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "titleAr", "category", "mediaType", "order", "updatedAt"]
+    },
+    "SkillItem": {
+      "title": "SkillItem",
+      "description": "Professional skill, digital skill/interest, or area of exploration",
+      "type": "object",
+      "properties": {
+        "group": { "type": "string", "enum": ["professional", "digital", "exploration"] },
+        "labelEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "labelAr": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "noteEn": { "type": "string", "maxLength": 400 },
+        "noteAr": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["group", "labelEn", "labelAr", "order", "updatedAt"]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Confirmed external social or project profile link",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "labelEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "labelAr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 400 },
+        "handle": { "type": "string", "maxLength": 120 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "labelEn", "labelAr", "url", "visible", "order", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private visitor inquiry submitted via the Contact page",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderEmail": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "body": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["unread", "read", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "senderEmail", "subject", "body", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Trusted admin UID whitelist document (managed out-of-band)"
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Public bilingual profile configuration (admin-only writes)"
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/ExperienceItem" },
+      "description": "Public professional timeline items (admin-only writes)"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Public projects lab entries (admin-only writes)"
+    },
+    "/studioItems/{itemId}": {
+      "schema": { "$ref": "#/entities/StudioItem" },
+      "description": "Public creative studio and field media items (admin-only writes)"
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillItem" },
+      "description": "Public skills and exploration areas (admin-only writes)"
+    },
+    "/socialLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Public confirmed social links (admin-only writes)"
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private visitor inquiries (public create, admin-only read/update/delete)"
+    }
+  }
+}
