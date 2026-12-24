@@ -79,7 +79,7 @@ export const TRANSLATIONS = {
       kicker: 'The Physical World',
       title: 'Professional Excavator Operator',
       subtitle:
-        'Documented field experience across construction works, earthmoving, independent assignments, and quarry environments. Dates and verified credentials can be refined anytime via the Admin Dashboard.',
+        'Documented field experience across construction works, earthmoving, independent assignments, and quarry environments.',
       exportCvBtn: 'Export Bilingual CV (PDF)',
       timelineTitle: 'Experience Timeline',
       skillsTitle: 'Operational Capabilities',
@@ -364,7 +364,7 @@ export const TRANSLATIONS = {
       kicker: 'العالم الميداني',
       title: 'سائق حفارة محترف',
       subtitle:
-        'خبرات ميدانية موثقة في أوراش البناء وتحريك الأتربة والعمل المستقل والمحاجر. يمكن إضافة التواريخ الدقيقة والوثائق المؤكدة لاحقاً عبر لوحة الإدارة.',
+        'خبرات ميدانية موثقة في أوراش البناء وتحريك الأتربة والعمل المستقل والمحاجر.',
       exportCvBtn: 'تصدير السيرة الذاتية (PDF ثنائي اللغة)',
       timelineTitle: 'الخط الزمني للخبرات',
       skillsTitle: 'القدرات الميدانية والتشغيلية',

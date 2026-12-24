@@ -357,6 +357,396 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   ],
   studioItems: [
     {
+      id: 'field-real-01',
+      titleEn: 'Large-Scale Infrastructure Earthworks',
+      titleAr: 'ورش أشغال كبرى وتهيئة الأساسات',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.44_45bd8709.jpeg',
+      captionEn:
+        'Multi-machine earthmoving and foundation works uniting CAT and Doosan excavators, mobile and tower cranes, haul trucks, and site engineering teams.',
+      captionAr:
+        'مشهد شامل لأشغال كبرى يجمع بين حفارات CAT وDoosan والرافعات البرجية والمتنقلة والشاحنات وفرق العمل الميدانية لتجهيز الأساسات.',
+      studyKey: 'field-real',
+      featured: true,
+      order: 1,
+    },
+    {
+      id: 'field-real-02',
+      titleEn: 'CAT 325C LN Pipe Handling',
+      titleAr: 'مناولة أنابيب الصرف بحفارة CAT 325C LN',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.18__3__2c882c68.jpeg',
+      captionEn:
+        'Balanced lifting and transport of corrugated drainage pipes using a CAT 325C LN crawler excavator across graded sand.',
+      captionAr:
+        'رفع ونقل حزمة من أنابيب الصرف المموجة بدقة وتوازن باستخدام حفارة CAT 325C LN فوق أرضية ممهدة.',
+      studyKey: 'field-real',
+      featured: true,
+      order: 2,
+    },
+    {
+      id: 'field-real-03',
+      titleEn: 'Hillside Retention Basin Shaping',
+      titleAr: 'تشكيل منحدرات حوض مائي وسط الجبال',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.05__2__7cd6687b.jpeg',
+      captionEn:
+        'Coordinated slope grading by two excavators carving clean embankment lines inside a high-altitude earth basin.',
+      captionAr:
+        'عمل ثنائي متناسق لحفارتين في نحت وتسوية منحدرات حوض ترابي واسع وسط تضاريس جبلية خلابة.',
+      studyKey: 'field-real',
+      featured: true,
+      order: 3,
+    },
+    {
+      id: 'field-real-04',
+      titleEn: 'Deep Pit Rock Breaking & Excavation',
+      titleAr: 'تكسير الصخور والحفر العميق في الأساسات',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.05_aa7f84f4.jpeg',
+      captionEn:
+        'Two CAT crawler excavators pairing hydraulic rock-breaking power with bucket excavation below a concrete retaining wall.',
+      captionAr:
+        'تعاون حفارتين من نوع CAT إحداهما مزودة بمطرقة هيدروليكية لتكسير الصخور والأخرى للحفر والتحميل داخل حفرة عميقة.',
+      studyKey: 'field-real',
+      featured: true,
+      order: 4,
+    },
+    {
+      id: 'field-real-05',
+      titleEn: 'Terraced Basin Slope Cutting',
+      titleAr: 'تسوية وتدرج ضفاف حوض ترابي',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.05__1__468fd93e.jpeg',
+      captionEn:
+        'Dual-level excavation shaping steep slopes along a green hillside under site supervision from the upper ridge.',
+      captionAr:
+        'تشغيل متكامل على مستويين لتشكيل وتثبيت الميول الترابية بمحاذاة التلال الخضراء تحت إشراف ميداني مباشر.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 5,
+    },
+    {
+      id: 'field-real-06',
+      titleEn: 'Precast Culvert Installation in the Mountains',
+      titleAr: 'تركيب قناطر إسمنتية في منطقة جبلية',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.01_75a4ac6a.jpeg',
+      captionEn:
+        'Excavator and dump truck supporting concrete crews aligning rows of large precast drainage culverts.',
+      captionAr:
+        'دعم ميداني بالحفارة والشاحنة لفرق البناء خلال صف وتثبيت القناطر الإسمنتية الضخمة لتصريف المياه.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 6,
+    },
+    {
+      id: 'field-real-07',
+      titleEn: 'Stadium Site Earthworks',
+      titleAr: 'تهيئة الأرضية في محيط ملعب قيد الإنشاء',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.18_9cc3be41.jpeg',
+      captionEn:
+        'View from the operator cab overlooking rocky excavation and dump trucks leveling ground in front of a major stadium project.',
+      captionAr:
+        'إطلالة من داخل قمرة القيادة على أشغال الحفر وتسوية الأتربة والشاحنات في محيط مشروع ملعب رياضي كبير.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 7,
+    },
+    {
+      id: 'field-real-08',
+      titleEn: 'Twin CAT Trench Excavation',
+      titleAr: 'حفر خندق مزدوج بحفارتي CAT',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.56__1__7aa681f8.jpeg',
+      captionEn:
+        'Two CAT crawler excavators cutting a straight deep infrastructure trench lined up along an open boulevard.',
+      captionAr:
+        'حفارتان مجنزرتان من نوع CAT تعملان بتناسق في شق خندق مستقيم ومعمّق لتمديد الشبكات الحضرية.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 8,
+    },
+    {
+      id: 'field-real-09',
+      titleEn: 'Linear Utility Trenching',
+      titleAr: 'حفر خندق طولي بمحاذاة الطريق',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.56__3__7c6c0a1a.jpeg',
+      captionEn:
+        'Cleanly walled straight excavation cut carefully between roadside trees and active urban avenues.',
+      captionAr:
+        'شق خندق مستقيم بجدران متوازية بدقة عالية بمحاذاة الأشجار والطريق الحضري.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 9,
+    },
+    {
+      id: 'field-real-10',
+      titleEn: 'Doosan Fleet Trenching',
+      titleAr: 'عمل جماعي بحفارات Doosan في الخنادق',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.43_bf86f8bd.jpeg',
+      captionEn:
+        'Coordinated rocky trenching with Doosan crawler excavators advancing in line under bright open skies.',
+      captionAr:
+        'تقدم متوازٍ لحفارات Doosan في حفر خندق صخري طويل ومستقيم.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 10,
+    },
+    {
+      id: 'field-real-11',
+      titleEn: 'Concrete Pipe Lowering by Chain',
+      titleAr: 'إنزال أنبوب إسمنتي كبير داخل الخندق',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.18__4__5a8e60a6.jpeg',
+      captionEn:
+        'Precision hoisting from the cab to guide a heavy precast drainage pipe into an active city trench.',
+      captionAr:
+        'عملية دقيقة من داخل القمرة لإنزال وتثبيت أنبوب إسمنتي ضخم داخل خندق حضري بمحاذاة حركة السير.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 11,
+    },
+    {
+      id: 'field-real-12',
+      titleEn: 'Foundation Footings & Rebar Alignment',
+      titleAr: 'الحفر حول أساسات الخرسانة والتسليح',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.22_7c14576b.jpeg',
+      captionEn:
+        'Controlled bucket work beside reinforced concrete footings, exposed starter bars, dump trucks, and tower cranes.',
+      captionAr:
+        'حفر دقيق وتفريغ أتربة بمحاذاة القواعد الإسمنتية المسلحة وأعمدة الحديد تحت إشراف الرافعات البرجية.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 12,
+    },
+    {
+      id: 'field-real-13',
+      titleEn: 'Underpass Excavation from the Controls',
+      titleAr: 'زاوية السائق خلال أشغال النفق الحضري',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.48_4273443f.jpeg',
+      captionEn:
+        'First-person view over the joystick controls overlooking concrete retaining walls, scaffolding, and mobile crane operations.',
+      captionAr:
+        'منظور مباشر من خلف أذرع التحكم يوثق أشغال الجدران الاستنادية والسقالات والرافعة المتنقلة داخل ورش النفق.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 13,
+    },
+    {
+      id: 'field-real-14',
+      titleEn: 'Reinforced Underpass Corridor',
+      titleAr: 'ورش جدار استنادي وتسليح خرساني',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.46_5eb097b8.jpeg',
+      captionEn:
+        'Excavation alongside steel-reinforced retaining walls where scaffolding and safety-vest crews prepare concrete pours.',
+      captionAr:
+        'حفر وتهيئة التربة بمحاذاة شبكات التسليح والسقالات لتهيئة الجدران الإسمنتية للممر تحت الأرضي.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 14,
+    },
+    {
+      id: 'field-real-15',
+      titleEn: 'Twin Breaker & Bucket Operations',
+      titleAr: 'تكسير وحفر متزامن داخل حفرة عميقة',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.35_097ebfe6.jpeg',
+      captionEn:
+        'Side-angle view of rock breaking and soil removal working together beneath tower crane foundations.',
+      captionAr:
+        'تنسيق ميداني بين مطرقة التكسير الهيدروليكية وجرافة الحفر لتعميق الأرضية الصخرية أسفل الرافعة البرجية.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 15,
+    },
+    {
+      id: 'field-real-16',
+      titleEn: 'Quarry Haul Road View',
+      titleAr: 'الطريق الميداني داخل المقلع الصخري',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.03_25c6d6a8.jpeg',
+      captionEn:
+        'From behind the cab safety grille inside a limestone quarry as dump trucks haul extracted material along the main ramp.',
+      captionAr:
+        'من خلف الواقي الحديدي للقمرة داخل مقلع حجري حيث تنقل الشاحنات المواد المستخرجة عبر المسلك الرئيسي.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 16,
+    },
+    {
+      id: 'field-real-17',
+      titleEn: 'Quarry Face Rock Breaking',
+      titleAr: 'تفتيت الصخور في واجهة المقلع',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.03__1__aec78220.jpeg',
+      captionEn:
+        'Hydraulic breaker working against stratified ochre limestone ledges inside a quarry site.',
+      captionAr:
+        'آلية مزودة بمطرقة هيدروليكية تعمل على تكسير الطبقات الصخرية داخل واجهة المقلع.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 17,
+    },
+    {
+      id: 'field-real-18',
+      titleEn: 'Mountain Road & Culvert Backfill',
+      titleAr: 'ردم وتدعيم طريق جبلية قرب منشأة مائية',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.57_5a2a074b.jpeg',
+      captionEn:
+        'Mountain earthmoving alongside a red dump truck unloading fill beside a newly placed concrete box culvert.',
+      captionAr:
+        'أشغال تهيئة وردم في تضاريس جبلية وعرة مع تفريغ شاحنة للأتربة بجوار قناة إسمنتية لتصريف المياه.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 18,
+    },
+    {
+      id: 'field-real-19',
+      titleEn: 'Drainage Channel & Concrete Pour',
+      titleAr: 'قناة تصريف المياه وأعمال صب الخرسانة',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.02_9819e2a1.jpeg',
+      captionEn:
+        'Excavated hillside drainage trench paired with a self-loading concrete mixer feeding timber formwork.',
+      captionAr:
+        'حفر قناة لتصريف المياه بالمنحدر بالتزامن مع صب الخرسانة داخل القوالب الخشبية بواسطة خلاطة ذاتية التحميل.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 19,
+    },
+    {
+      id: 'field-real-20',
+      titleEn: 'Surveyor & Dual Excavator Pit',
+      titleAr: 'تنسيق الحفر مع فريق المسح الطبوغرافي',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.07_35a81259.jpeg',
+      captionEn:
+        'Active excavation coordinating elevation checks with a field surveyor and a Hyundai excavator on the upper cut.',
+      captionAr:
+        'دقة المناسيب بالتنسيق المباشر مع الطبوغرافي في الأسفل وحفارة Hyundai على الحافة العلوية.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 20,
+    },
+    {
+      id: 'field-real-21',
+      titleEn: 'Deep Haul Track & Wall Excavation',
+      titleAr: 'مسلك الشاحنات داخل خندق الحفر العميق',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.54_ff75c915.jpeg',
+      captionEn:
+        'Dump truck moving along the excavated ramp beside a CAT excavator cutting vertical earth faces.',
+      captionAr:
+        'حركة الشاحنات لنقل الأتربة بمحاذاة حفارة CAT التي تقوم بتسوية وتنقية الجوانب العمودية للورش.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 21,
+    },
+    {
+      id: 'field-real-22',
+      titleEn: 'Deep Pit Footing Precision',
+      titleAr: 'حفر الأساسات المعمّقة بدقة عالية',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.56_30be2d19.jpeg',
+      captionEn:
+        'Operating from inside the cab using pedal and joystick control to square clean pit walls with a second CAT above.',
+      captionAr:
+        'قيادة دقيقة عبر الدواسات وأذرع التحكم لتسوية جدران الحفرة العميقة بتعاون مع حفارة ثانية في الأعلى.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 22,
+    },
+    {
+      id: 'field-real-23',
+      titleEn: 'Urban Road Asphalt Removal',
+      titleAr: 'إزالة الإسفلت وتجديد الطريق الحضري',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.01.56__2__48e11e3b.jpeg',
+      captionEn:
+        'Stripped asphalt layers staged cleanly along a city avenue during road rehabilitation beside pedestrian sidewalks.',
+      captionAr:
+        'تجميع مخلفات الإسفلت القديم بانتظام بمحاذاة الرصيف خلال أشغال تأهيل وتجديد الطريق.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 23,
+    },
+    {
+      id: 'field-real-24',
+      titleEn: 'Rocky Roadbed & Crane Zone',
+      titleAr: 'تجهيز أرضية صخرية قرب منطقة الرافعات',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.18__1__cd7453ab.jpeg',
+      captionEn:
+        'Active excavation clearing broken rock beside a second orange excavator, dump truck, and crane crew.',
+      captionAr:
+        'تنظيف وتسوية الأرضية الصخرية بمحاذاة حفارة ثانية وشاحنة نقل ومحيط عمل الرافعة.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 24,
+    },
+    {
+      id: 'field-real-25',
+      titleEn: 'Road Embankment Grading',
+      titleAr: 'تمهيد وتسوية مسار طرقي جديد',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_20.56.18__2__f8fad3cb.jpeg',
+      captionEn:
+        'Finishing a long smooth earthen embankment line on a cloudy morning with support equipment ahead.',
+      captionAr:
+        'تسوية وضبط خط المسار الترابي بدقة على طول الورش في صباح غائم بمشاركة آليات التمهيد.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 25,
+    },
+    {
+      id: 'field-real-26',
+      titleEn: 'Land Clearing & Tree Removal',
+      titleAr: 'تطهير الأراضي وإزالة الأشجار المتساقطة',
+      category: 'field-media',
+      mediaType: 'image',
+      mediaUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_21.02.10_426007de.jpeg',
+      captionEn:
+        'Site preparation clearing fallen timber and brush across red soil ahead of new earthworks.',
+      captionAr:
+        'تهيئة الموقع وتنظيف التربة الحمراء من جذوع الأشجار والشجيرات تمهيداً لبدء أشغال الحفر.',
+      studyKey: 'field-real',
+      featured: false,
+      order: 26,
+    },
+    {
       id: 'studio-atlas-excavator',
       titleEn: 'Atlas Earthwork Study',
       titleAr: 'دراسة حفر في جبال الأطلس',
@@ -368,8 +758,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       captionAr:
         'أشغال الحفر وسط الضوء المغربي الطبيعي وتضاريس الجبال — تمثيل بصري لعالم العمل الميداني.',
       studyKey: 'atlas',
-      featured: true,
-      order: 1,
+      featured: false,
+      order: 27,
     },
     {
       id: 'studio-quarry-strata',
@@ -383,8 +773,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       captionAr:
         'مدرجات الصخور في المقالع تحاكي الخطوط الهندسية المعمارية المنحوتة في الأرض.',
       studyKey: 'quarry',
-      featured: true,
-      order: 2,
+      featured: false,
+      order: 28,
     },
     {
       id: 'studio-zellige-study',
@@ -399,7 +789,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'دراسة هندسية متجهة أصلية تُحوّل تناظر النجمة المغربية الكلاسيكية إلى خطوط تأطير رقمية معاصرة.',
       studyKey: 'zellige-grid',
       featured: true,
-      order: 3,
+      order: 29,
     },
     {
       id: 'studio-athar-objects',
@@ -414,7 +804,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'توجّه بصري يجمع بين الخزف الأخضر الزمردي والنسيج الكتاني المنقوش بالهندسة الهادئة.',
       studyKey: 'athar',
       featured: true,
-      order: 4,
+      order: 30,
     },
     {
       id: 'studio-tepib-garment',
@@ -429,7 +819,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'تصور لملابس القطن الثقيل مع شعارات خطية بسيطة باللون الذهبي العتيق.',
       studyKey: 'tepib',
       featured: true,
-      order: 5,
+      order: 31,
     },
     {
       id: 'studio-poetry-earth',
@@ -444,7 +834,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'البعض يقرأ الخرائط فقط، والبعض يبدأ بتعلّم ثقل الأرض.\nوبين هدير الآليات وصمت الشاشة المضيئة،\nيبقى السؤال الواحد:\nكيف نصنع شيئاً صادقاً يبقى أثره بعد اليوم؟',
       studyKey: 'poem-1',
       featured: false,
-      order: 6,
+      order: 32,
     },
     {
       id: 'studio-digital-desk',
@@ -459,7 +849,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'حيث يلتقي التفكير الهندسي المنظم بالاستكشاف الرقمي الهادئ.',
       studyKey: 'desk',
       featured: false,
-      order: 7,
+      order: 33,
     },
     {
       id: 'studio-monogram-sheet',
@@ -474,7 +864,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'النسب الهندسية التي تربط الحرفين A وZ داخل مربعين متداخلين بزاوية 45 درجة.',
       studyKey: 'monogram-sheet',
       featured: false,
-      order: 8,
+      order: 34,
     },
   ],
   skills: [

@@ -212,13 +212,28 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
         }))
       : DEFAULT_PORTFOLIO_DATA.projects;
 
-  const studioItems: StudioItem[] =
+  const loadedStudioItems: StudioItem[] =
     studioRes.status === 'fulfilled' && !studioRes.value.empty
       ? studioRes.value.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<StudioItem, 'id'>),
         }))
-      : DEFAULT_PORTFOLIO_DATA.studioItems;
+      : [];
+
+  const hasSeededRealFieldPhotos = loadedStudioItems.some((item) =>
+    item.id.startsWith('field-real-')
+  );
+  const studioItems: StudioItem[] =
+    loadedStudioItems.length === 0
+      ? DEFAULT_PORTFOLIO_DATA.studioItems
+      : hasSeededRealFieldPhotos
+      ? loadedStudioItems
+      : [
+          ...DEFAULT_PORTFOLIO_DATA.studioItems.filter((item) =>
+            item.id.startsWith('field-real-')
+          ),
+          ...loadedStudioItems,
+        ];
 
   const skills: SkillItem[] =
     skillRes.status === 'fulfilled' && !skillRes.value.empty

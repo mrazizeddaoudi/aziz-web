@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { LogOut, Plus, Save, Trash2, Database, Mail, ShieldCheck } from 'lucide-react';
 import {
@@ -61,7 +61,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
   const [authReady, setAuthReady] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('profile');
   const [notice, setNotice] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const [busy, setBusy] = useState(false);
+  const signInInFlightRef = useRef(false);
+  const noticeTimerRef = useRef<number | null>(null);
 
   // Local drafts synced cleanly on data load
   const [profileDraft, setProfileDraft] = useState(data.profile);
@@ -160,17 +164,62 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, isAuthorized, activeTab]);
 
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
   const showNotice = (msg: string) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
     setNotice(msg);
-    window.setTimeout(() => setNotice(''), 3500);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice('');
+      noticeTimerRef.current = null;
+    }, 3500);
   };
 
   const handleSignIn = async () => {
+    if (signInInFlightRef.current) return;
+    signInInFlightRef.current = true;
+    setSigningIn(true);
+    setAuthError('');
     try {
       await signInAdmin();
     } catch (error) {
-      console.error('Sign in failed:', error);
-      showNotice('Sign-in was cancelled or blocked.');
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-blocked') {
+        setAuthError(
+          lang === 'ar'
+            ? 'حظر المتصفح نافذة تسجيل الدخول المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع أو فتحه في تبويب مستقل ثم المحاولة مجدداً.'
+            : 'Your browser blocked the sign-in popup. Please allow pop-ups for this site or open it in a standalone tab, then try again.'
+        );
+      } else if (
+        code === 'auth/cancelled-popup-request' ||
+        code === 'auth/popup-closed-by-user'
+      ) {
+        setAuthError(
+          lang === 'ar'
+            ? 'تم إلغاء نافذة تسجيل الدخول قبل إتمامها. يمكنك المحاولة مرة أخرى.'
+            : 'The sign-in popup was closed before completing. You can try again.'
+        );
+      } else {
+        setAuthError(
+          lang === 'ar'
+            ? 'تعذّر إتمام تسجيل الدخول. يرجى المحاولة مرة أخرى.'
+            : 'Could not complete sign-in. Please try again.'
+        );
+      }
+    } finally {
+      signInInFlightRef.current = false;
+      setSigningIn(false);
     }
   };
 
@@ -384,12 +433,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
           </p>
           <button
             type="button"
+            disabled={signingIn}
             onClick={handleSignIn}
-            className="mt-8 w-full inline-flex items-center justify-center gap-2.5 bg-[#123C32] px-6 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
+            className="mt-8 w-full inline-flex items-center justify-center gap-2.5 bg-[#123C32] px-6 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ShieldCheck size={16} />
-            <span>{t.admin.signInBtn}</span>
+            <span>
+              {signingIn
+                ? lang === 'ar'
+                  ? 'جارٍ فتح نافذة الدخول...'
+                  : 'Opening sign-in...'
+                : t.admin.signInBtn}
+            </span>
           </button>
+          {authError && (
+            <p
+              role="alert"
+              className="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-800"
+            >
+              {authError}
+            </p>
+          )}
         </div>
       </div>
     );

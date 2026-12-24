@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Printer, X, Play } from 'lucide-react';
+import { Printer, X, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Language, PageRoute, PortfolioData, StudioItem } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { safeHref } from '../lib/firebase';
@@ -18,17 +18,39 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
   const isRtl = lang === 'ar';
   const [selectedMedia, setSelectedMedia] = useState<StudioItem | null>(null);
 
+  const profSkills = data.skills.filter((s) => s.group === 'professional');
+  const fieldMedia = data.studioItems.filter((item) => item.category === 'field-media');
+
+  const selectedIndex = selectedMedia
+    ? fieldMedia.findIndex((item) => item.id === selectedMedia.id)
+    : -1;
+
+  const goPrevMedia = () => {
+    if (fieldMedia.length === 0 || selectedIndex < 0) return;
+    setSelectedMedia(fieldMedia[(selectedIndex - 1 + fieldMedia.length) % fieldMedia.length]);
+  };
+
+  const goNextMedia = () => {
+    if (fieldMedia.length === 0 || selectedIndex < 0) return;
+    setSelectedMedia(fieldMedia[(selectedIndex + 1) % fieldMedia.length]);
+  };
+
   useEffect(() => {
     if (!selectedMedia) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedMedia(null);
+      if (e.key === 'Escape') {
+        setSelectedMedia(null);
+      } else if (e.key === 'ArrowRight') {
+        if (isRtl) goPrevMedia();
+        else goNextMedia();
+      } else if (e.key === 'ArrowLeft') {
+        if (isRtl) goNextMedia();
+        else goPrevMedia();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedMedia]);
-
-  const profSkills = data.skills.filter((s) => s.group === 'professional');
-  const fieldMedia = data.studioItems.filter((item) => item.category === 'field-media');
+  });
 
   const safeCvEn = safeHref(data.profile.cvUrlEn);
   const safeCvAr = safeHref(data.profile.cvUrlAr);
@@ -191,22 +213,29 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
 
         {/* Machines. Projects. Real Experience. Gallery */}
         <section className="pt-16">
-          <h2 className="font-editorial text-3xl sm:text-4xl text-[#123C32]">
-            {t.journey.galleryTitle}
-          </h2>
-          <p className="mt-2 text-sm text-[#5E635F] max-w-2xl mb-10">
-            {t.journey.gallerySub}
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div>
+              <h2 className="font-editorial text-3xl sm:text-4xl text-[#123C32]">
+                {t.journey.galleryTitle}
+              </h2>
+              <p className="mt-2 text-sm text-[#5E635F] max-w-2xl">
+                {t.journey.gallerySub}
+              </p>
+            </div>
+            <p className="font-tabular text-xs text-[#937A4B] tracking-wider">
+              {fieldMedia.length} {isRtl ? 'صورة ميدانية' : 'field photos'}
+            </p>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {fieldMedia.map((media) => (
               <button
                 key={media.id}
                 type="button"
                 onClick={() => setSelectedMedia(media)}
-                className="group text-start bg-[#FAF7F1] border border-[#123C32]/12 overflow-hidden hover:border-[#B99A62] transition-colors cursor-pointer"
+                className="group flex flex-col text-start bg-[#FAF7F1] border border-[#123C32]/12 overflow-hidden hover:border-[#B99A62] transition-colors cursor-pointer"
               >
-                <div className="relative h-72 overflow-hidden bg-[#191D1B]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#191D1B]">
                   {media.mediaType === 'video' ? (
                     <div className="h-full w-full flex flex-col items-center justify-center bg-[#123C32] text-[#F5F0E6] gap-3">
                       <Play size={34} className="text-[#D4BA87]" />
@@ -218,16 +247,17 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
                     <img
                       src={media.mediaUrl}
                       alt={isRtl ? media.titleAr : media.titleEn}
+                      loading="lazy"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   )}
                 </div>
-                <div className="p-6">
-                  <h3 className="font-editorial text-2xl text-[#123C32]">
+                <div className="p-5 flex-1 flex flex-col">
+                  <h3 className="font-editorial text-xl text-[#123C32] leading-snug">
                     {isRtl ? media.titleAr : media.titleEn}
                   </h3>
-                  <p className="mt-2 text-sm text-[#5E635F] leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-[#5E635F] leading-relaxed">
                     {isRtl ? media.captionAr : media.captionEn}
                   </p>
                 </div>
@@ -313,11 +343,37 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
             <button
               type="button"
               onClick={() => setSelectedMedia(null)}
-              className="absolute top-6 end-6 h-11 w-11 flex items-center justify-center border border-[#B99A62]/50 text-[#F5F0E6] cursor-pointer"
+              className="absolute top-6 end-6 h-11 w-11 flex items-center justify-center border border-[#B99A62]/50 text-[#F5F0E6] hover:bg-[#B99A62]/15 cursor-pointer z-10"
               aria-label={t.studio.closeLightbox}
             >
               <X size={20} />
             </button>
+            {fieldMedia.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrevMedia();
+                  }}
+                  aria-label={isRtl ? 'الصورة السابقة' : 'Previous photo'}
+                  className="absolute start-4 sm:start-6 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center border border-[#B99A62]/50 bg-[#0B2620]/70 text-[#F5F0E6] hover:bg-[#B99A62]/20 cursor-pointer z-10"
+                >
+                  {isRtl ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNextMedia();
+                  }}
+                  aria-label={isRtl ? 'الصورة التالية' : 'Next photo'}
+                  className="absolute end-4 sm:end-6 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center border border-[#B99A62]/50 bg-[#0B2620]/70 text-[#F5F0E6] hover:bg-[#B99A62]/20 cursor-pointer z-10"
+                >
+                  {isRtl ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
+                </button>
+              </>
+            )}
             <div
               onClick={(e) => e.stopPropagation()}
               className="max-w-4xl w-full bg-[#191D1B] border border-[#B99A62]/30 overflow-hidden"
@@ -346,13 +402,20 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
                   className="max-h-[70vh] w-full object-contain bg-[#0B2620]"
                 />
               )}
-              <div className="p-6 text-[#F5F0E6]">
-                <h3 className="font-editorial text-2xl">
-                  {isRtl ? selectedMedia.titleAr : selectedMedia.titleEn}
-                </h3>
-                <p className="mt-2 text-sm text-[#F5F0E6]/75">
-                  {isRtl ? selectedMedia.captionAr : selectedMedia.captionEn}
-                </p>
+              <div className="p-6 text-[#F5F0E6] flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-editorial text-2xl">
+                    {isRtl ? selectedMedia.titleAr : selectedMedia.titleEn}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#F5F0E6]/75">
+                    {isRtl ? selectedMedia.captionAr : selectedMedia.captionEn}
+                  </p>
+                </div>
+                {selectedIndex >= 0 && (
+                  <span className="font-tabular text-xs text-[#D4BA87] shrink-0 pt-1">
+                    {selectedIndex + 1} / {fieldMedia.length}
+                  </span>
+                )}
               </div>
             </div>
           </motion.div>
