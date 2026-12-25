@@ -85,7 +85,7 @@ export const TRANSLATIONS = {
       skillsTitle: 'Operational Capabilities',
       galleryTitle: 'Machines. Projects. Real Experience.',
       gallerySub:
-        'A curated space for equipment, excavation sites, and field photography. Additional site photos and videos can be added from the Admin Dashboard.',
+        'A curated space for equipment, excavation sites, and field photography.',
       honestyNote:
         'Only confirmed experience durations are displayed. No unverified dates or certifications are fabricated.',
       durationLabel: 'Duration',
@@ -143,7 +143,7 @@ export const TRANSLATIONS = {
       kicker: 'Projects Lab',
       title: 'Experiments, Concepts & Ventures.',
       subtitle:
-        'An honest, editable showcase distinguishing clearly between ideas, works in development, and confirmed launches.',
+        'An honest showcase distinguishing clearly between ideas, works in development, and confirmed launches.',
       filters: {
         all: 'All Projects',
         web: 'Web Projects',
@@ -163,7 +163,7 @@ export const TRANSLATIONS = {
       backToLab: 'Back to Projects Lab',
       statusHeading: 'Current Status',
       focusHeading: 'Focus Areas',
-      urlNotice: 'No confirmed public URL added yet. You can add it via Admin Dashboard.',
+      urlNotice: 'No confirmed public URL added yet.',
       emptyCategory: 'No projects in this category yet.',
     },
     studio: {
@@ -243,7 +243,7 @@ export const TRANSLATIONS = {
       successText: 'Thank you for reaching out. Your message has been securely saved for review.',
       errorText: 'Please check all fields and try again.',
       socialsTitle: 'Confirmed Channels',
-      noSocialsNote: 'Confirmed social links will appear here once added via the Admin Dashboard.',
+      noSocialsNote: 'Confirmed social links will appear here once published.',
       sendAnother: 'Send another message',
     },
     footer: {
@@ -370,7 +370,7 @@ export const TRANSLATIONS = {
       skillsTitle: 'القدرات الميدانية والتشغيلية',
       galleryTitle: 'آليات. أوراش. خبرة حقيقية.',
       gallerySub:
-        'مساحة مخصصة لصور المعدات وأعمال الحفر ومواقع البناء. يمكن إضافة صور ومقاطع فيديو إضافية من لوحة الإدارة.',
+        'مساحة مخصصة لصور المعدات وأعمال الحفر ومواقع البناء.',
       honestyNote:
         'تعرض هذه الصفحة مدد العمل المؤكدة فقط دون اختلاق تواريخ أو شهادات غير متوفرة.',
       durationLabel: 'المدة',
@@ -428,7 +428,7 @@ export const TRANSLATIONS = {
       kicker: 'مختبر المشاريع',
       title: 'أفكار وتجارب ومشاريع رقمية.',
       subtitle:
-        'عرض صادق وقابل للتحديث يميّز بوضوح بين الأفكار والمشاريع قيد التطوير والمشاريع المؤكد إطلاقها.',
+        'عرض صادق يميّز بوضوح بين الأفكار والمشاريع قيد التطوير والمشاريع المؤكد إطلاقها.',
       filters: {
         all: 'الكل',
         web: 'مشاريع الويب',
@@ -448,7 +448,7 @@ export const TRANSLATIONS = {
       backToLab: 'العودة إلى مختبر المشاريع',
       statusHeading: 'الحالة الحالية',
       focusHeading: 'مجالات التركيز',
-      urlNotice: 'لم يُضف رابط عام مؤكد بعد. يمكن إضافته من لوحة الإدارة.',
+      urlNotice: 'لم يُضف رابط عام مؤكد بعد.',
       emptyCategory: 'لا توجد مشاريع في هذا التصنيف حالياً.',
     },
     studio: {
@@ -528,7 +528,7 @@ export const TRANSLATIONS = {
       successText: 'شكراً لتواصلك. تم حفظ رسالتك بأمان لمراجعتها.',
       errorText: 'يرجى التحقق من جميع الحقول والمحاولة مجدداً.',
       socialsTitle: 'القنوات المؤكدة',
-      noSocialsNote: 'ستظهر روابط الحسابات المؤكدة هنا فور إضافتها من لوحة الإدارة.',
+      noSocialsNote: 'ستظهر روابط الحسابات المؤكدة هنا فور نشرها.',
       sendAnother: 'إرسال رسالة أخرى',
     },
     footer: {

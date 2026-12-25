@@ -175,9 +175,17 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
                     <p className="mt-3 text-sm sm:text-base text-[#4A504C] leading-relaxed">
                       {isRtl ? exp.summaryAr : exp.summaryEn}
                     </p>
-                    <p className="mt-4 text-xs text-[#777B78]">
-                      {isRtl ? exp.periodLabelAr : exp.periodLabelEn}
-                    </p>
+                    {(() => {
+                      const label = (isRtl ? exp.periodLabelAr : exp.periodLabelEn || '').trim();
+                      if (
+                        !label ||
+                        label === 'Dates editable in Admin' ||
+                        label === 'التواريخ قابلة للتحديث من لوحة الإدارة'
+                      ) {
+                        return null;
+                      }
+                      return <p className="mt-4 text-xs text-[#777B78]">{label}</p>;
+                    })()}
                   </div>
                 </motion.article>
               ))}

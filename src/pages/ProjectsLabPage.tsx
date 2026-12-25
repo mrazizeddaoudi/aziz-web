@@ -108,7 +108,15 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                 {isRtl ? activeProject.summaryAr : activeProject.summaryEn}
               </p>
               <p className="text-sm text-[#525754] leading-relaxed">
-                {isRtl ? activeProject.detailsAr : activeProject.detailsEn}
+                {(isRtl ? activeProject.detailsAr : activeProject.detailsEn)
+                  .replace(
+                    /\s*Status can be updated from the Admin Dashboard once public launch is confirmed\.?/gi,
+                    ''
+                  )
+                  .replace(
+                    /\s*يمكن تحديث حالتها من لوحة الإدارة فور تأكيد الإطلاق الرسمي\.?/g,
+                    ''
+                  )}
               </p>
 
               {activeProject.techStack && activeProject.techStack.length > 0 && (

@@ -63,6 +63,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
   const [notice, setNotice] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const signInInFlightRef = useRef(false);
   const noticeTimerRef = useRef<number | null>(null);
@@ -141,6 +142,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
+      if (!currentUser) {
+        setMessages([]);
+        setAdminSocials([]);
+        setActiveTab('profile');
+      }
     });
     return unsub;
   }, []);
@@ -210,6 +216,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
             ? 'تم إلغاء نافذة تسجيل الدخول قبل إتمامها. يمكنك المحاولة مرة أخرى.'
             : 'The sign-in popup was closed before completing. You can try again.'
         );
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          lang === 'ar'
+            ? 'هذا النطاق غير مصرّح له في إعدادات مصادقة Firebase حالياً.'
+            : 'This domain is not authorized in Firebase Authentication settings yet.'
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setAuthError(
+          lang === 'ar'
+            ? 'تعذّر الاتصال بخدمة تسجيل الدخول. تحقق من اتصالك بالإنترنت وأعد المحاولة.'
+            : 'Could not reach the sign-in service. Check your connection and try again.'
+        );
       } else {
         setAuthError(
           lang === 'ar'
@@ -220,6 +238,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
     } finally {
       signInInFlightRef.current = false;
       setSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setAuthError('');
+    try {
+      await signOutAdmin();
+      setMessages([]);
+      setAdminSocials([]);
+      setNotice('');
+      setActiveTab('profile');
+    } catch {
+      showNotice(
+        lang === 'ar'
+          ? 'تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.'
+          : 'Failed to sign out. Please try again.'
+      );
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -472,10 +511,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
           <p className="mt-2 text-xs text-[#777B78]">{user.email}</p>
           <button
             type="button"
-            onClick={() => signOutAdmin()}
-            className="mt-6 px-6 py-2.5 text-sm border border-[#123C32]/25 text-[#123C32] cursor-pointer"
+            disabled={signingOut}
+            onClick={handleSignOut}
+            className="mt-6 px-6 py-2.5 text-sm border border-[#123C32]/25 text-[#123C32] hover:bg-[#123C32] hover:text-[#F5F0E6] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {t.admin.signOutBtn}
+            {signingOut
+              ? lang === 'ar'
+                ? 'جارٍ الخروج...'
+                : 'Signing out...'
+              : t.admin.signOutBtn}
           </button>
         </div>
       </div>
@@ -515,11 +559,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
             </button>
             <button
               type="button"
-              onClick={() => signOutAdmin()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-[#123C32] text-[#F5F0E6] cursor-pointer"
+              disabled={signingOut}
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-[#123C32] text-[#F5F0E6] hover:bg-[#1B5245] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <LogOut size={14} />
-              <span>{t.admin.signOutBtn}</span>
+              <span>
+                {signingOut
+                  ? lang === 'ar'
+                    ? 'جارٍ الخروج...'
+                    : 'Signing out...'
+                  : t.admin.signOutBtn}
+              </span>
             </button>
           </div>
         </div>

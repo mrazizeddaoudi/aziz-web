@@ -44,8 +44,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       roleAr: 'سائق حفارة',
       durationEn: '1 year & 8 months',
       durationAr: 'سنة و8 أشهر',
-      periodLabelEn: 'Dates editable in Admin',
-      periodLabelAr: 'التواريخ قابلة للتحديث من لوحة الإدارة',
+      periodLabelEn: '',
+      periodLabelAr: '',
       summaryEn:
         'Field excavation, earthmoving operations, and ground preparation within construction and public works environments.',
       summaryAr:
@@ -61,8 +61,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       roleAr: 'سائق حفارة',
       durationEn: '10 months',
       durationAr: '10 أشهر',
-      periodLabelEn: 'Dates editable in Admin',
-      periodLabelAr: 'التواريخ قابلة للتحديث من لوحة الإدارة',
+      periodLabelEn: '',
+      periodLabelAr: '',
       summaryEn:
         'Heavy equipment handling, excavation operations, and daily coordination aligned with worksite safety requirements.',
       summaryAr:
@@ -78,8 +78,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       roleAr: 'سائق حفارة',
       durationEn: '4 months',
       durationAr: '4 أشهر',
-      periodLabelEn: 'Dates editable in Admin',
-      periodLabelAr: 'التواريخ قابلة للتحديث من لوحة الإدارة',
+      periodLabelEn: '',
+      periodLabelAr: '',
       summaryEn:
         'Excavation and site preparation tasks supporting active field workflows and practical problem solving on site.',
       summaryAr:
@@ -137,9 +137,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       summaryAr:
         'منصة معلوماتية عن مصادر البروتين النباتي، والأطعمة والفواكه وفوائدها وطرق تحضيرها، مع محتوى متعدد اللغات.',
       detailsEn:
-        'Structured around accessible multilingual guides comparing natural plant protein sources, everyday recipes, and practical nutritional profiles. Status can be updated from the Admin Dashboard once public launch is confirmed.',
+        'Structured around accessible multilingual guides comparing natural plant protein sources, everyday recipes, and practical nutritional profiles.',
       detailsAr:
-        'مبنية حول أدلة معرفية واضحة متعددة اللغات تقارن بين مصادر البروتين النباتي الطبيعية ووصفات التحضير اليومية والفوائد الغذائية. يمكن تحديث حالتها من لوحة الإدارة فور تأكيد الإطلاق الرسمي.',
+        'مبنية حول أدلة معرفية واضحة متعددة اللغات تقارن بين مصادر البروتين النباتي الطبيعية ووصفات التحضير اليومية والفوائد الغذائية.',
       url: '',
       imageUrl: '',
       mockupKey: 'proteinplaces',
