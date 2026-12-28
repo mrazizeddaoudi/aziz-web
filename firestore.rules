@@ -107,7 +107,7 @@ service cloud.firestore {
         && isOptionalString(data, 'detailsEn', 3000)
         && isOptionalString(data, 'detailsAr', 3000)
         && isOptionalString(data, 'url', 400)
-        && isOptionalString(data, 'imageUrl', 500)
+        && isOptionalString(data, 'imageUrl', 700000)
         && isOptionalString(data, 'mockupKey', 80)
         && (!('techStack' in data) || (data.techStack is list && data.techStack.size() <= 12 && (data.techStack.size() == 0 || data.techStack[0] is string)))
         && (!('featured' in data) || data.featured is bool)
@@ -123,9 +123,9 @@ service cloud.firestore {
         ])
         && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 160
         && data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 160
-        && data.category in ['field-media', 'digital-design', 'apparel', 'branding', 'moroccan-geometry', 'poetry']
+        && data.category in ['field-media', 'cameraman', 'digital-design', 'apparel', 'branding', 'moroccan-geometry', 'poetry']
         && data.mediaType in ['image', 'video', 'text', 'svg-study']
-        && isOptionalString(data, 'mediaUrl', 500)
+        && isOptionalString(data, 'mediaUrl', 700000)
         && isOptionalString(data, 'captionEn', 1500)
         && isOptionalString(data, 'captionAr', 1500)
         && isOptionalString(data, 'studyKey', 80)

@@ -1,10 +1,19 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import { Language, PageRoute, PortfolioData, ProjectCategory, ProjectItem } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
+import { PROJECT_GALLERIES } from '../data/defaultData';
 import { MoroccanStarIcon, ProjectMockupVisual } from '../components/MoroccanMotifs';
 import { safeHref } from '../lib/firebase';
+
+function formatDomainLabel(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
 
 interface ProjectsLabPageProps {
   lang: Language;
@@ -24,12 +33,48 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
   const t = getTranslations(lang);
   const isRtl = lang === 'ar';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+  const ForwardIcon = isRtl ? ArrowLeft : ArrowRight;
+  const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
+  const NextIcon = isRtl ? ChevronLeft : ChevronRight;
   const [filter, setFilter] = useState<'all' | ProjectCategory>('all');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const activeProject: ProjectItem | undefined = useMemo(
     () => (selectedSlug ? data.projects.find((p) => p.slug === selectedSlug) : undefined),
     [data.projects, selectedSlug]
   );
+
+  const activeGallery = useMemo(
+    () => (activeProject ? PROJECT_GALLERIES[activeProject.slug] || [] : []),
+    [activeProject]
+  );
+
+  useEffect(() => {
+    setLightboxIndex(null);
+  }, [selectedSlug]);
+
+  useEffect(() => {
+    if (lightboxIndex === null || activeGallery.length === 0) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (event.key === 'ArrowRight') {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev + (isRtl ? -1 : 1) + activeGallery.length) % activeGallery.length
+        );
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev + (isRtl ? 1 : -1) + activeGallery.length) % activeGallery.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, activeGallery.length, isRtl]);
 
   const filteredProjects = useMemo(
     () => (filter === 'all' ? data.projects : data.projects.filter((p) => p.category === filter)),
@@ -49,9 +94,20 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
   // Dynamic Project Detail View
   if (activeProject) {
     const confirmedUrl = safeHref(activeProject.url);
+    const activeLightboxItem = lightboxIndex !== null ? activeGallery[lightboxIndex] : null;
+    const detailText = (isRtl ? activeProject.detailsAr : activeProject.detailsEn)
+      .replace(
+        /\s*Status can be updated from the Admin Dashboard once public launch is confirmed\.?/gi,
+        ''
+      )
+      .replace(
+        /\s*يمكن تحديث حالتها من لوحة الإدارة فور تأكيد الإطلاق الرسمي\.?/g,
+        ''
+      );
+
     return (
       <div className="bg-[#F5F0E6] pt-28 pb-24 min-h-screen">
-        <div className="mx-auto max-w-[1120px] px-6 sm:px-10">
+        <div className="mx-auto max-w-[1160px] px-6 sm:px-10">
           <button
             type="button"
             onClick={() => onSelectProject(null)}
@@ -69,22 +125,37 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
           >
             <div className="lg:col-span-7">
               <div className="border border-[#123C32]/15 bg-[#FAF7F1] p-2">
-                <div className="aspect-[4/3] w-full overflow-hidden">
-                  {activeProject.imageUrl ? (
+                {activeProject.imageUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => activeGallery.length > 0 && setLightboxIndex(0)}
+                    className={`aspect-[16/9] w-full overflow-hidden block bg-[#ECE5D8] ${
+                      activeGallery.length > 0 ? 'cursor-zoom-in' : 'cursor-default'
+                    }`}
+                  >
                     <img
                       src={activeProject.imageUrl}
                       alt={activeProject.name}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
-                  ) : (
+                  </button>
+                ) : (
+                  <div className="aspect-[4/3] w-full overflow-hidden">
                     <ProjectMockupVisual
                       mockupKey={activeProject.mockupKey}
                       name={activeProject.name}
                     />
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
+              {activeGallery.length > 0 && (
+                <p className="mt-2.5 text-xs text-[#777B78]">
+                  {isRtl
+                    ? 'انقر على أي صورة لعرضها بالحجم الكامل مع التعليق.'
+                    : 'Click any screenshot to inspect it full-size with notes.'}
+                </p>
+              )}
             </div>
 
             <div className="lg:col-span-5 space-y-6">
@@ -107,17 +178,10 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
               <p className="text-base text-[#2C3330] leading-relaxed">
                 {isRtl ? activeProject.summaryAr : activeProject.summaryEn}
               </p>
-              <p className="text-sm text-[#525754] leading-relaxed">
-                {(isRtl ? activeProject.detailsAr : activeProject.detailsEn)
-                  .replace(
-                    /\s*Status can be updated from the Admin Dashboard once public launch is confirmed\.?/gi,
-                    ''
-                  )
-                  .replace(
-                    /\s*يمكن تحديث حالتها من لوحة الإدارة فور تأكيد الإطلاق الرسمي\.?/g,
-                    ''
-                  )}
-              </p>
+
+              <div className="space-y-3 text-sm text-[#525754] leading-relaxed whitespace-pre-line">
+                {detailText}
+              </div>
 
               {activeProject.techStack && activeProject.techStack.length > 0 && (
                 <div className="pt-2">
@@ -138,7 +202,9 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-[#123C32] px-6 py-3 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors"
                   >
-                    <span>{t.projects.viewProject}</span>
+                    <span>
+                      {t.projects.viewProject} · <span dir="ltr">{formatDomainLabel(confirmedUrl)}</span>
+                    </span>
                     <ExternalLink size={15} />
                   </a>
                 ) : (
@@ -149,7 +215,152 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
               </div>
             </div>
           </motion.div>
+
+          {/* Editorial Project Screenshot Gallery */}
+          {activeGallery.length > 0 && (
+            <section className="mt-20 pt-14 border-t border-[#123C32]/15">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <p className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#937A4B] uppercase mb-2">
+                    <MoroccanStarIcon size={11} />
+                    <span>{isRtl ? 'جولة داخل المنصة' : 'Inside the Platform'}</span>
+                  </p>
+                  <h2 className="font-editorial text-3xl text-[#123C32]">
+                    {isRtl ? 'لقطات من واجهات وأقسام المشروع' : 'Platform Screens & Key Sections'}
+                  </h2>
+                </div>
+                <span className="text-xs font-tabular text-[#777B78]">
+                  {activeGallery.length} {isRtl ? 'شاشات موثّقة' : 'screens documented'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {activeGallery.map((shot, idx) => (
+                  <motion.figure
+                    key={shot.src}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.2) }}
+                    className="group bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors flex flex-col overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIndex(idx)}
+                      className="aspect-[16/9] w-full bg-[#ECE5D8] border-b border-[#123C32]/10 overflow-hidden cursor-zoom-in"
+                    >
+                      <img
+                        src={shot.src}
+                        alt={isRtl ? shot.titleAr : shot.titleEn}
+                        loading="lazy"
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    </button>
+                    <figcaption className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="font-editorial text-lg text-[#123C32]">
+                          {isRtl ? shot.titleAr : shot.titleEn}
+                        </h3>
+                        <span className="text-[11px] font-tabular text-[#937A4B] shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs sm:text-sm text-[#525754] leading-relaxed">
+                        {isRtl ? shot.captionAr : shot.captionEn}
+                      </p>
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
+
+        {/* Full-screen Screenshot Lightbox */}
+        <AnimatePresence>
+          {activeLightboxItem && lightboxIndex !== null && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={isRtl ? activeLightboxItem.titleAr : activeLightboxItem.titleEn}
+              onClick={() => setLightboxIndex(null)}
+              className="fixed inset-0 z-50 bg-[#0B2620]/94 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label={isRtl ? 'إغلاق' : 'Close'}
+                className="fixed top-5 end-5 z-10 inline-flex h-10 w-10 items-center justify-center border border-[#F5F0E6]/25 bg-[#0B2620]/80 text-[#F5F0E6] hover:border-[#D4BA87] hover:text-[#D4BA87] transition-colors cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+
+              {activeGallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLightboxIndex(
+                        (lightboxIndex - 1 + activeGallery.length) % activeGallery.length
+                      );
+                    }}
+                    aria-label={isRtl ? 'السابق' : 'Previous'}
+                    className="fixed start-4 sm:start-6 top-1/2 -translate-y-1/2 z-10 inline-flex h-11 w-11 items-center justify-center border border-[#F5F0E6]/25 bg-[#0B2620]/80 text-[#F5F0E6] hover:border-[#D4BA87] hover:text-[#D4BA87] transition-colors cursor-pointer"
+                  >
+                    <PrevIcon size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLightboxIndex((lightboxIndex + 1) % activeGallery.length);
+                    }}
+                    aria-label={isRtl ? 'التالي' : 'Next'}
+                    className="fixed end-4 sm:end-6 top-1/2 -translate-y-1/2 z-10 inline-flex h-11 w-11 items-center justify-center border border-[#F5F0E6]/25 bg-[#0B2620]/80 text-[#F5F0E6] hover:border-[#D4BA87] hover:text-[#D4BA87] transition-colors cursor-pointer"
+                  >
+                    <NextIcon size={22} />
+                  </button>
+                </>
+              )}
+
+              <motion.div
+                key={activeLightboxItem.src}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.25 }}
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-6xl w-full max-h-[90vh] flex flex-col bg-[#FAF7F1] border border-[#B99A62]/40 overflow-hidden"
+              >
+                <div className="bg-[#ECE5D8] flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4">
+                  <img
+                    src={activeLightboxItem.src}
+                    alt={isRtl ? activeLightboxItem.titleAr : activeLightboxItem.titleEn}
+                    className="max-h-[68vh] w-auto max-w-full object-contain"
+                  />
+                </div>
+                <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-t border-[#123C32]/12">
+                  <div className="space-y-1.5 max-w-3xl">
+                    <h3 className="font-editorial text-xl text-[#123C32]">
+                      {isRtl ? activeLightboxItem.titleAr : activeLightboxItem.titleEn}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#525754] leading-relaxed">
+                      {isRtl ? activeLightboxItem.captionAr : activeLightboxItem.captionEn}
+                    </p>
+                  </div>
+                  <span className="text-xs font-tabular text-[#937A4B] shrink-0">
+                    {lightboxIndex + 1} / {activeGallery.length}
+                  </span>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -209,9 +420,14 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
             <p className="text-sm text-[#777B78]">{t.projects.emptyCategory}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 gap-8 ${
+              filteredProjects.length > 2 ? 'lg:grid-cols-3' : ''
+            }`}
+          >
             {filteredProjects.map((project, idx) => {
               const confirmedUrl = safeHref(project.url);
+              const shotCount = (PROJECT_GALLERIES[project.slug] || []).length;
               return (
                 <motion.article
                   key={project.id}
@@ -223,14 +439,14 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectProject(project.slug)}
-                    className="h-52 w-full overflow-hidden text-start cursor-pointer"
+                    className="h-64 w-full overflow-hidden text-start cursor-pointer bg-[#ECE5D8]"
                   >
                     {project.imageUrl ? (
                       <img
                         src={project.imageUrl}
                         alt={project.name}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
                       <ProjectMockupVisual mockupKey={project.mockupKey} name={project.name} />
@@ -238,12 +454,20 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                   </button>
 
                   <div className="p-6 flex flex-1 flex-col">
-                    <div className="flex items-center gap-2 text-xs text-[#777B78]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#777B78]">
                       <span>{isRtl ? project.domainLabelAr : project.domainLabelEn}</span>
                       <span aria-hidden="true">·</span>
                       <span className="text-[#937A4B] font-medium">
                         {t.projects.statusLabels[project.status]}
                       </span>
+                      {shotCount > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-tabular">
+                            {shotCount} {isRtl ? 'صور' : 'screens'}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <h2 className="font-editorial text-2xl text-[#123C32] mt-2">
@@ -260,13 +484,14 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                       </p>
                     )}
 
-                    <div className="mt-5 flex items-center justify-between gap-3">
+                    <div className="mt-5 pt-4 border-t border-[#123C32]/10 flex flex-wrap items-center gap-3">
                       <button
                         type="button"
                         onClick={() => onSelectProject(project.slug)}
-                        className="text-xs font-semibold tracking-wide text-[#123C32] border-b border-[#123C32]/35 pb-0.5 hover:border-[#B99A62] hover:text-[#937A4B] transition-colors cursor-pointer"
+                        className="inline-flex flex-1 min-w-[180px] items-center justify-center gap-2 bg-[#123C32] px-5 py-2.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
                       >
-                        {t.projects.exploreConcept}
+                        <span>{t.projects.openProjectPage}</span>
+                        <ForwardIcon size={15} />
                       </button>
 
                       {confirmedUrl && (
@@ -274,9 +499,9 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                           href={confirmedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-[#937A4B] hover:text-[#123C32]"
+                          className="inline-flex items-center justify-center gap-1.5 border border-[#123C32]/25 px-4 py-2.5 text-xs font-medium text-[#123C32] hover:border-[#B99A62] hover:text-[#937A4B] transition-colors whitespace-nowrap"
                         >
-                          <span>{t.projects.viewProject}</span>
+                          <span dir="ltr">{formatDomainLabel(confirmedUrl)}</span>
                           <ExternalLink size={13} />
                         </a>
                       )}

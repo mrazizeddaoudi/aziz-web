@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Layers, Compass } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ExternalLink, Layers, Compass } from 'lucide-react';
 import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { GENERATED_IMAGES } from '../data/defaultData';
 import { MoroccanStarIcon, ProjectMockupVisual, SectionDivider } from '../components/MoroccanMotifs';
+import { safeHref } from '../lib/firebase';
+
+function formatDomainLabel(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
 
 interface HomePageProps {
   lang: Language;
@@ -331,28 +340,30 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {featuredProjects.map((project, idx) => (
-              <motion.button
+              <motion.article
                 key={project.id}
-                type="button"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.5, delay: idx * 0.06 }}
-                onClick={() => onNavigate('projects', project.slug)}
-                className="group text-start flex flex-col bg-[#FAF7F1] border border-[#123C32]/12 overflow-hidden hover:border-[#B99A62] transition-colors cursor-pointer"
+                className="group text-start flex flex-col bg-[#FAF7F1] border border-[#123C32]/12 overflow-hidden hover:border-[#B99A62] transition-colors"
               >
-                <div className="h-56 w-full overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('projects', project.slug)}
+                  className="h-60 w-full overflow-hidden bg-[#ECE5D8] block cursor-pointer"
+                >
                   {project.imageUrl ? (
                     <img
                       src={project.imageUrl}
                       alt={project.name}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                     />
                   ) : (
                     <ProjectMockupVisual mockupKey={project.mockupKey} name={project.name} />
                   )}
-                </div>
+                </button>
                 <div className="p-6 flex flex-1 flex-col">
                   <div className="flex items-center gap-2 text-xs text-[#777B78]">
                     <span>{isRtl ? project.domainLabelAr : project.domainLabelEn}</span>
@@ -367,8 +378,29 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                   <p className="mt-2 text-sm text-[#525754] leading-relaxed line-clamp-2 flex-1">
                     {isRtl ? project.summaryAr : project.summaryEn}
                   </p>
+                  <div className="mt-5 pt-4 border-t border-[#123C32]/10 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('projects', project.slug)}
+                      className="inline-flex flex-1 min-w-[180px] items-center justify-center gap-2 bg-[#123C32] px-5 py-2.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
+                    >
+                      <span>{t.projects.openProjectPage}</span>
+                      <ArrowIcon size={15} />
+                    </button>
+                    {safeHref(project.url) && (
+                      <a
+                        href={safeHref(project.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 border border-[#123C32]/25 px-4 py-2.5 text-xs font-medium text-[#123C32] hover:border-[#B99A62] hover:text-[#937A4B] transition-colors whitespace-nowrap"
+                      >
+                        <span dir="ltr">{formatDomainLabel(safeHref(project.url))}</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </motion.button>
+              </motion.article>
             ))}
           </div>
         </div>

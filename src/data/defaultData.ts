@@ -1,4 +1,4 @@
-import { PortfolioData } from '../types/portfolio';
+import { PortfolioData, ProjectGalleryImage } from '../types/portfolio';
 
 export const GENERATED_IMAGES = {
   heroExcavator: '/src/assets/images/hero_excavator_atlas_1798057980405.jpg',
@@ -8,6 +8,97 @@ export const GENERATED_IMAGES = {
   studioTepib: '/src/assets/images/studio_tepib_apparel_1798057980262.jpg',
   visionHorizon: '/src/assets/images/vision_horizon_morocco_1798057981868.jpg',
 } as const;
+
+export const LEGACY_REMOVED_PROJECT_IDS = [
+  'proj-proteinplaces',
+  'proj-caloriecalculatorr',
+  'proj-roadtogaza',
+  'proj-oaklandservice',
+  'proj-athar-store',
+  'proj-tepib',
+  'proj-almamlakaai',
+  'proj-buyerbridge-ma',
+  'proj-heavy-equipment-market',
+] as const;
+
+export const SHUBUHAT_GALLERY: ProjectGalleryImage[] = [
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171354_f6278433.png',
+    titleAr: 'الواجهة الرئيسية والبحث الدلالي',
+    titleEn: 'Home & Semantic Search',
+    captionAr:
+      'محرك بحث موضوعي ودلالي مع فلترة حسب المحاور وأسئلة استكشاف سريعة، وشريط تنقل يضم الموسوعة والطريق المستقيم ومستكشف الحجج ومقارنة الأديان ورحلة السؤال ومُحاور شُبُهات، إلى جانب 15 محوراً بحثياً منظماً.',
+    captionEn:
+      'Semantic search bar with topic filtering and quick-exploration chips, navigation across the Encyclopedia, Straight Path, Argument Explorer, Comparative Religion, Question Journey, and Dialogue Assistant, plus 15 structured research pillars.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171609_61093aaf.png',
+    titleAr: 'أكثر الأسئلة تداولاً وبحثاً وبرهان الأسبوع',
+    titleEn: 'Most Asked Questions & Proof of the Week',
+    captionAr:
+      'عرض تحريري للأسئلة الأكثر بحثاً يوضح مستوى الصعوبة ومدة القراءة وعدد المصادر الموثقة لكل دراسة، إلى جانب بطاقة بارزة لقسم «برهان الأسبوع».',
+    captionEn:
+      'Editorial listing of the most searched questions displaying difficulty level, reading time, and verified source count per study, paired with the featured "Proof of the Week" spotlight.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171651_a93bddf8.png',
+    titleAr: 'مسارات التعلّم الممنهجة (1–6)',
+    titleEn: 'Structured Learning Paths (1–6)',
+    captionAr:
+      'الدفعة الأولى من المسارات المعرفية المتدرجة: رحلة الباحث عن الحقيقة، من الإلحاد إلى دراسة الإيمان، مدخل إلى براهين وجود الله، فهم القرآن ومصدره، دلائل النبوة وتحقيق السيرة، وتوثيق السنة ومنهج المحدثين.',
+    captionEn:
+      'First set of graded learning paths: Journey of the Seeker, From Atheism to Studying Faith, Proofs of God’s Existence, Understanding the Quran, Proofs of Prophethood, and Hadith Authentication.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171755_d9bf750f.png',
+    titleAr: 'مسارات التعلّم الممنهجة (7–12)',
+    titleEn: 'Structured Learning Paths (7–12)',
+    captionAr:
+      'مسارات مقارنة الأديان والعلم والإنسان: المسيحية والإسلام، اليهودية والإسلام، العلم التجريبي والإيمان، المرأة والأسرة، الشريعة والحقوق والحريات، والقضاء والقدر وحكمة البلاء ومشكلة الشر.',
+    captionEn:
+      'Paths spanning comparative religion, science, and society: Christianity & Islam, Judaism & Islam, Science & Faith, Women & Family, Sharia & Rights, and Divine Decree & the Problem of Evil.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171815_9049869d.png',
+    titleAr: 'مسارات التعلّم الممنهجة (13–17)',
+    titleEn: 'Structured Learning Paths (13–17)',
+    captionAr:
+      'مسارات التاريخ والفكر والنقد: التاريخ الإسلامي بين الحقيقة والأسطورة، العقل والنقل ونظرية المعرفة، فلسفة الأخلاق وتأسيس القيم، قضايا العصر والعلمانية وأزمة المعنى، وأساسيات التفكير النقدي.',
+    captionEn:
+      'Concluding learning paths covering Islamic History Between Fact and Myth, Reason & Revelation, Philosophy of Ethics, Modernity & Secularism, and Foundations of Critical Thinking.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171934_851f82f4.png',
+    titleAr: 'قسم الطريق المستقيم وأعمدة البرهان الأربعة',
+    titleEn: 'The Straight Path & Four Pillars of Proof',
+    captionAr:
+      'دراسات تأسيسية في براهين العقل والنبوة والإعجاز على صحة الإسلام وفق منهج الخمس خطوات، منظمة ضمن أربعة أبواب: العقل والفطرة، النبوات المحققة، الإعجاز البياني والكوني، وشمول الرسالة والحضارة.',
+    captionEn:
+      'Foundational studies on rational, prophetic, and linguistic proofs structured around four pillars: Reason & Fitrah, Fulfilled Prophecies, Linguistic & Cosmic Inimitability, and Comprehensiveness of the Message.',
+  },
+  {
+    src: '/assets/aistudio/2_2d69e9ef.png',
+    titleAr: 'مركز مقارنة الأديان وجداول المقارنة الموثّقة',
+    titleEn: 'Comparative Religion Center & Theology Tables',
+    captionAr:
+      'جداول مقارنة لاهوتية وتاريخية منظمة بين التصور الإسلامي والمسيحي واليهودي مدعومة بالمراجع النصية والسياق التاريخي، مع 7 محاور للمقارنة مثل الألوهية والتوحيد وعيسى عليه السلام والكتاب المقدس والقرآن.',
+    captionEn:
+      'Structured theological and historical comparison tables contrasting Islamic, Christian, and Jewish views with textual references across 7 axes including Divine Unity, Jesus, Scripture, and Salvation.',
+  },
+  {
+    src: '/assets/aistudio/Capture_d__cran_2026-12-28_171849_0d79efae.png',
+    titleAr: 'أحدث الأبحاث المحكّمة وبوابة طرح الأسئلة',
+    titleEn: 'Latest Research & Question Submission',
+    captionAr:
+      'بطاقات أحدث الدراسات النصية وأرشيف المصادر الكلاسيكية والأوراق الأكاديمية المعاصرة، مع بوابة لإرسال الأسئلة لهيئة البحث (علناً أو بهوية مجهولة) أو بدء حوار عبر «مُحاور شُبُهات».',
+    captionEn:
+      'Latest text-based studies and an archive of classical sources and contemporary academic papers, paired with an open/anonymous question submission flow and the Shubuhat Dialogue Assistant.',
+  },
+];
+
+export const PROJECT_GALLERIES: Record<string, ProjectGalleryImage[]> = {
+  shubuhat: SHUBUHAT_GALLERY,
+};
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   profile: {
@@ -125,119 +216,32 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   ],
   projects: [
     {
-      id: 'proj-proteinplaces',
-      slug: 'proteinplaces',
-      name: 'ProteinPlaces.com',
+      id: 'proj-shubuhat',
+      slug: 'shubuhat',
+      name: 'شُبُهات — Shubuhat',
       category: 'web',
       status: 'In Development',
-      domainLabelEn: 'Multilingual Nutrition Platform',
-      domainLabelAr: 'منصة غذائية متعددة اللغات',
+      domainLabelEn: 'Arabic Intellectual Research & Dialogue Platform',
+      domainLabelAr: 'منصة بحثية وحوارية معرفية عربية',
       summaryEn:
-        'An informational platform exploring plant-based protein sources, fruits, whole foods, nutritional benefits, and preparation methods across multiple languages.',
+        'An Arabic knowledge platform offering semantic search, 15 research pillars, 17 structured learning paths, comparative religion tables, and foundational rational studies answering contemporary intellectual questions with cited sources.',
       summaryAr:
-        'منصة معلوماتية عن مصادر البروتين النباتي، والأطعمة والفواكه وفوائدها وطرق تحضيرها، مع محتوى متعدد اللغات.',
+        'منصة عربية معرفية تجمع بين البحث الدلالي، و15 محوراً بحثياً، و17 مسار تعلّم ممنهج، ومقارنة الأديان بجداول موثقة، ودراسات تأسيسية تجيب عن التساؤلات الفكرية والتاريخية المعاصرة بأدلة ومراجع.',
       detailsEn:
-        'Structured around accessible multilingual guides comparing natural plant protein sources, everyday recipes, and practical nutritional profiles.',
+        'Shubuhat is structured as an editorial Arabic research encyclopedia designed to make intellectual, philosophical, historical, and theological inquiries easy to explore calmly and rigorously.\n\nKey sections visible across the platform include:\n• Semantic & Topic Search: Allows visitors to search questions directly, filter by intellectual pillar, or start from quick-exploration prompts.\n• 15 Research Pillars & Featured Studies: Covers topics such as the Existence of God, the Quran and its Source, Prophethood & Seerah, Sunnah & Hadith, alongside reading-time estimates, difficulty tiers, verified source counts, and a weekly "Proof of the Week" spotlight.\n• 17 Graded Learning Paths: Step-by-step study tracks (3 to 5 hours, 2 to 6 stops each) spanning the seeker’s journey, philosophy of science, comparative religion, Islamic history, Sharia and rights, ethics, modernity, and critical thinking.\n• The Straight Path & Four Pillars of Proof: Foundational studies organized into Reason & Fitrah, Fulfilled Prophecies, Linguistic & Cosmic Inimitability, and Comprehensiveness of the Message.\n• Comparative Religion Center: Structured comparison tables contrasting Islamic, Christian, and Jewish views across 7 comparative axes with historical context and textual references.\n• Latest Research & Open Question Flow: Peer-reviewed study archive paired with open/anonymous question submission and the interactive Shubuhat Dialogue Assistant.',
       detailsAr:
-        'مبنية حول أدلة معرفية واضحة متعددة اللغات تقارن بين مصادر البروتين النباتي الطبيعية ووصفات التحضير اليومية والفوائد الغذائية.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'proteinplaces',
-      techStack: ['Web Platform', 'SEO', 'Multilingual Content'],
+        'صُمّمت منصة «شُبُهات» كموسوعة بحثية وحوارية عربية تتيح استكشاف الإشكالات الفكرية والفلسفية والتاريخية والدينية بهدوء ومنهجية موثّقة.\n\nأبرز الأقسام التي تضمها المنصة:\n• البحث الدلالي والموضوعي: يتيح كتابة السؤال أو الاعتراض مباشرة مع التصفية بحسب المحاور الفكرية وأسئلة استكشاف سريعة.\n• 15 محوراً بحثياً ودراسات موثقة: تشمل وجود الله والإلحاد، والقرآن ومصدره، والنبوة والسيرة، والسنة والحديث، مع بيان مستوى الصعوبة ومدة القراءة وعدد المصادر الموثقة، بالإضافة إلى فقرة «برهان الأسبوع».\n• 17 مسار تعلّم ممنهج: رحلات معرفية متدرجة (بين 3 و5 ساعات و2 إلى 6 محطات دراسية) تغطي رحلة الباحث عن الحقيقة، والعلم التجريبي والإيمان، ومقارنة الأديان، والتاريخ الإسلامي، والمرأة والأسرة، والشريعة والحقوق، والقضاء والقدر ومشكلة الشر، وفلسفة الأخلاق، وقضايا العصر، وأساسيات التفكير النقدي.\n• قسم «الطريق المستقيم»: دراسات تأسيسية في أربعة أبواب هي العقل والفطرة والبرهان، والنبوات المحققة، والإعجاز البياني والكوني، وشمول الرسالة والحضارة، وفق منهج الخمس خطوات.\n• مركز مقارنة الأديان: جداول مقارنة لاهوتية وتاريخية بين التصور الإسلامي والمسيحي واليهودي عبر 7 محاور مدعومة بالمراجع النصية والسياق التاريخي.\n• أحدث الأبحاث وبوابة طرح الأسئلة: أرشيف للمصادر الكلاسيكية والأوراق الأكاديمية، مع إمكانية طرح سؤال علناً أو بهوية مجهولة أو الحوار عبر «مُحاور شُبُهات».',
+      url: 'https://shubohat.com',
+      imageUrl: '/assets/aistudio/Capture_d__cran_2026-12-28_171354_f6278433.png',
+      mockupKey: 'shubuhat',
+      techStack: [
+        'Arabic Research Platform',
+        'Semantic Search',
+        'Comparative Religion',
+        'Learning Paths',
+      ],
       featured: true,
       order: 1,
-    },
-    {
-      id: 'proj-caloriecalculatorr',
-      slug: 'caloriecalculatorr',
-      name: 'CalorieCalculatorr.com',
-      category: 'ai',
-      status: 'In Development',
-      domainLabelEn: 'Nutrition Utility & Guidance',
-      domainLabelAr: 'حاسبة سعرات وإرشاد غذائي',
-      summaryEn:
-        'A calorie calculator concept combining clear nutritional calculation flows with dietary guides and an intelligent helper experience.',
-      summaryAr:
-        'مشروع حاسبة للسعرات الحرارية، مع محتوى غذائي وإرشادات ومساعد ذكي.',
-      detailsEn:
-        'Focused on helping everyday visitors understand daily energy needs cleanly without clutter, paired with structured food guidance and AI-assisted Q&A concepts.',
-      detailsAr:
-        'يركز على مساعدة الزوار على فهم احتياجاتهم اليومية من الطاقة ببساطة ووضوح، إلى جانب محتوى غذائي منظم وتصورات لمساعد تفاعلي ذكي.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'caloriecalculatorr',
-      techStack: ['Web Utility', 'AI Workflows', 'UX Design'],
-      featured: true,
-      order: 2,
-    },
-    {
-      id: 'proj-roadtogaza',
-      slug: 'roadtogaza',
-      name: 'RoadToGaza.com',
-      category: 'web',
-      status: 'In Development',
-      domainLabelEn: 'Humanitarian Digital Experience',
-      domainLabelAr: 'تجربة رقمية إنسانية',
-      summaryEn:
-        'A digital project with a humanitarian focus offering a thoughtful, multilingual informational and interactive experience.',
-      summaryAr:
-        'مشروع رقمي ذو توجه إنساني، يقدم تجربة معلوماتية وتفاعلية متعددة اللغات.',
-      detailsEn:
-        'Designed with clarity, dignity, and multilingual reach so visitors can explore verified context and human narratives responsibly.',
-      detailsAr:
-        'مصمم بروح الوضوح والوقار والوصول متعدد اللغات لتمكين الزوار من استكشاف السياق الإنساني والمحتوى المعلوماتي بأسلوب مسؤول.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'roadtogaza',
-      techStack: ['Storytelling', 'Multilingual UI', 'Web Design'],
-      featured: true,
-      order: 3,
-    },
-    {
-      id: 'proj-oaklandservice',
-      slug: 'oaklandservice',
-      name: 'OaklandService.com',
-      category: 'future-ideas',
-      status: 'Idea',
-      domainLabelEn: 'Local Services Directory Concept',
-      domainLabelAr: 'تصور دليل خدمات محلية',
-      summaryEn:
-        'A local services directory concept aimed at simplifying discovery of trusted local providers, trades, and neighborhood businesses.',
-      summaryAr:
-        'فكرة دليل خدمات محلية يهدف إلى تسهيل اكتشاف الخدمات والشركات.',
-      detailsEn:
-        'Exploring structured search, clean service categories, and straightforward local visibility for independent service professionals.',
-      detailsAr:
-        'يستكشف تجربة بحث منظمة وتصنيفات خدمات واضحة وإبرازاً سلساً لمقدمي الخدمات والمهنيين المحليين.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'oaklandservice',
-      techStack: ['Directory Concept', 'SEO Architecture', 'Local Discovery'],
-      featured: false,
-      order: 4,
-    },
-    {
-      id: 'proj-athar-store',
-      slug: 'athar-store',
-      name: 'Athar Store',
-      category: 'ecommerce',
-      status: 'In Development',
-      domainLabelEn: 'Heritage-Inspired E-commerce',
-      domainLabelAr: 'تجارة إلكترونية مستوحاة من التراث',
-      summaryEn:
-        'An e-commerce concept drawing from Moroccan culture and Islamic geometric identity across curated products and visual direction.',
-      summaryAr:
-        'مشروع تجارة إلكترونية مستوحى من الثقافة المغربية والهوية الإسلامية في التصميم والمنتجات.',
-      detailsEn:
-        'Bridges understated contemporary minimalism with refined Moroccan craftsmanship motifs—quiet tones, tactile materials, and intentional storytelling.',
-      detailsAr:
-        'يجمع بين البساطة المعاصرة الهادئة وروح الحرفية الهندسية المغربية من خلال ألوان متزنة وخامات ملموسة وتجربة عرض هادئة.',
-      url: '',
-      imageUrl: GENERATED_IMAGES.projectAthar,
-      mockupKey: 'athar',
-      techStack: ['E-commerce', 'Brand Direction', 'Product Design'],
-      featured: true,
-      order: 5,
     },
     {
       id: 'proj-semdes',
@@ -259,100 +263,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageUrl: '',
       mockupKey: 'semdes',
       techStack: ['Digital Products', 'Storefront Design', 'Content'],
-      featured: false,
-      order: 6,
-    },
-    {
-      id: 'proj-tepib',
-      slug: 'tepib',
-      name: 'Tepib',
-      category: 'ecommerce',
-      status: 'Idea',
-      domainLabelEn: 'Apparel & Print-on-Demand',
-      domainLabelAr: 'ملابس وطباعة حسب الطلب',
-      summaryEn:
-        'An e-commerce apparel initiative focusing on original graphic concepts and print-on-demand production.',
-      summaryAr:
-        'مشروع تجارة إلكترونية للملابس والمنتجات المطبوعة حسب الطلب.',
-      detailsEn:
-        'Pairs restrained geometric artwork and modern silhouettes with lean print-on-demand experimentation.',
-      detailsAr:
-        'يمزج بين الرسوم الهندسية البسيطة والقصات العصرية عبر تجربة مرنة في الطباعة حسب الطلب.',
-      url: '',
-      imageUrl: GENERATED_IMAGES.studioTepib,
-      mockupKey: 'tepib',
-      techStack: ['Print-on-Demand', 'Apparel Design', 'Branding'],
       featured: true,
-      order: 7,
-    },
-    {
-      id: 'proj-almamlakaai',
-      slug: 'almamlakaai',
-      name: 'AlmamlakaAI.com',
-      category: 'ai',
-      status: 'Idea',
-      domainLabelEn: 'AI Platforms for Saudi Market',
-      domainLabelAr: 'منصات ذكاء اصطناعي للسوق السعودي',
-      summaryEn:
-        'An exploration in artificial intelligence and digital platform ideas tailored to the evolving Saudi digital ecosystem.',
-      summaryAr:
-        'مشروع اهتمام بمجال الذكاء الاصطناعي وتطوير أفكار منصات رقمية مرتبطة بالسوق السعودي.',
-      detailsEn:
-        'Examines practical Arabic-first AI tools, knowledge portals, and workflow concepts designed around regional opportunity.',
-      detailsAr:
-        'يبحث في أدوات الذكاء الاصطناعي الموجهة أولاً للمستخدم العربي وأفكار المنصات المعرفية وسير العمل المرتبط بالمنطقة.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'almamlakaai',
-      techStack: ['AI Exploration', 'Arabic Digital Market', 'Platform Strategy'],
-      featured: false,
-      order: 8,
-    },
-    {
-      id: 'proj-buyerbridge-ma',
-      slug: 'morocco-real-estate-bridge',
-      name: 'BuyerBridge-inspired Real Estate Platform',
-      category: 'future-ideas',
-      status: 'Idea',
-      domainLabelEn: 'Moroccan Real Estate Concept',
-      domainLabelAr: 'تصور منصة عقارية مغربية',
-      summaryEn:
-        'A conceptual digital platform designed to connect property sellers and buyers across the Moroccan real estate market transparently.',
-      summaryAr:
-        'تصور لمنصة رقمية تساعد على ربط البائعين والمشترين في سوق العقارات المغربي.',
-      detailsEn:
-        'Envisions clearer matching workflows, structured property profiles, and reduced friction between sellers and prospective buyers.',
-      detailsAr:
-        'يتصور آلية ربط أوضح وملفات عقارية منظمة تقلل التعقيد بين البائع والمشتري في السوق المغربي.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'realestate',
-      techStack: ['Marketplace Concept', 'Product Thinking', 'UX Flows'],
-      featured: false,
-      order: 9,
-    },
-    {
-      id: 'proj-heavy-equipment-market',
-      slug: 'heavy-equipment-marketplace',
-      name: 'Heavy Equipment Marketplace',
-      category: 'future-ideas',
-      status: 'Idea',
-      domainLabelEn: 'Born from Field Experience',
-      domainLabelAr: 'فكرة من صلب الخبرة الميدانية',
-      summaryEn:
-        'A platform idea connecting excavator operators, heavy equipment owners, and clients seeking excavation and transport services.',
-      summaryAr:
-        'فكرة منصة لربط سائقي الآليات الثقيلة وأصحاب المعدات والباحثين عن خدمات الحفر والنقل.',
-      detailsEn:
-        'Directly inspired by real-world quarry and construction work: bridging the gap between skilled operators, machine availability, and project needs.',
-      detailsAr:
-        'مستوحاة مباشرة من العمل الميداني في الأوراش والمحاجر: ردم الفجوة بين السائقين الميدانيين وأصحاب الآليات وأصحاب المشاريع.',
-      url: '',
-      imageUrl: '',
-      mockupKey: 'heavymarket',
-      techStack: ['Field Insight', 'Two-Sided Marketplace', 'Digital Bridge'],
-      featured: true,
-      order: 10,
+      order: 2,
     },
   ],
   studioItems: [

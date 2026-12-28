@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Play, Camera } from 'lucide-react';
 import { Language, PageRoute, PortfolioData, StudioCategory } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { safeHref } from '../lib/firebase';
@@ -27,24 +27,27 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
   );
 
   useEffect(() => {
-    if (lightboxIdx === null) return;
+    if (lightboxIdx === null || items.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null);
       if (e.key === 'ArrowRight') {
-        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % items.length));
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + (isRtl ? -1 : 1) + items.length) % items.length
+        );
       }
       if (e.key === 'ArrowLeft') {
         setLightboxIdx((prev) =>
-          prev === null ? null : (prev - 1 + items.length) % items.length
+          prev === null ? null : (prev + (isRtl ? 1 : -1) + items.length) % items.length
         );
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, items.length]);
+  }, [lightboxIdx, items.length, isRtl]);
 
   const categories: ('all' | StudioCategory)[] = [
     'all',
+    'cameraman',
     'field-media',
     'digital-design',
     'apparel',
@@ -104,7 +107,36 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
           ))}
         </div>
 
+        {/* Cameraman Editorial Header */}
+        {filter === 'cameraman' && (
+          <div className="mb-10 bg-[#FAF7F1] border border-[#123C32]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="h-12 w-12 bg-[#123C32] text-[#D4BA87] flex items-center justify-center shrink-0">
+              <Camera size={22} />
+            </div>
+            <div>
+              <h2 className="font-editorial text-2xl sm:text-3xl text-[#123C32]">
+                {t.studio.cameramanTitle}
+              </h2>
+              <p className="mt-1 text-sm text-[#525754] leading-relaxed">
+                {t.studio.cameramanSub}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Masonry Gallery using CSS columns */}
+        {items.length === 0 ? (
+          <div className="py-20 px-6 text-center bg-[#FAF7F1] border border-[#123C32]/12">
+            <Camera size={28} className="mx-auto text-[#937A4B] mb-4" />
+            <p className="text-sm text-[#5E635F]">
+              {filter === 'cameraman'
+                ? t.studio.cameramanEmpty
+                : isRtl
+                ? 'لا توجد مواد مضافة في هذا القسم حالياً.'
+                : 'No items in this section yet.'}
+            </p>
+          </div>
+        ) : (
         <div className="columns-1 md:columns-2 lg:columns-3 gap-7 space-y-7">
           {items.map((item, idx) => (
             <motion.button
@@ -164,6 +196,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
             </motion.button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Fullscreen Lightbox */}

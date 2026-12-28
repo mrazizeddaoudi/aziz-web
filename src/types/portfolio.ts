@@ -25,6 +25,7 @@ export type ProjectStatus = 'Idea' | 'In Development' | 'Launched';
 
 export type StudioCategory =
   | 'field-media'
+  | 'cameraman'
   | 'digital-design'
   | 'apparel'
   | 'branding'
@@ -88,6 +89,14 @@ export interface ProjectItem {
   techStack: string[];
   featured: boolean;
   order: number;
+}
+
+export interface ProjectGalleryImage {
+  src: string;
+  titleEn: string;
+  titleAr: string;
+  captionEn: string;
+  captionAr: string;
 }
 
 export interface StudioItem {

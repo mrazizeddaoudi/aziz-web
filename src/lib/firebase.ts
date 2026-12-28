@@ -15,6 +15,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
@@ -27,7 +28,8 @@ import {
   SocialLink,
   StudioItem,
 } from '../types/portfolio';
-import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultData';
+import { DEFAULT_PORTFOLIO_DATA, LEGACY_REMOVED_PROJECT_IDS } from '../data/defaultData';
+import { isSafeImageDataUrl } from './imageUpload';
 
 export const ADMIN_EMAIL = 'mr.azizeddaoudi@gmail.com';
 
@@ -127,9 +129,29 @@ function clampOrder(raw: unknown): number {
 export function safeHref(raw: string | undefined | null, allowMailto = false): string {
   if (!raw) return '';
   const trimmed = raw.trim();
-  if (trimmed.startsWith('https://')) return trimmed;
-  if (allowMailto && trimmed.startsWith('mailto:')) return trimmed;
-  return '';
+  if (!trimmed) return '';
+  if (allowMailto && /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  const hasExplicitScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed);
+  const candidate = hasExplicitScheme ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+export function isSafeImageSrc(raw: string | undefined | null): string {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  if (isSafeImageDataUrl(trimmed)) return trimmed;
+  return safeHref(trimmed);
 }
 
 export async function fetchAllSocialLinksForAdmin(): Promise<SocialLink[]> {
@@ -204,13 +226,39 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
         }))
       : DEFAULT_PORTFOLIO_DATA.experiences;
 
-  const projects: ProjectItem[] =
+  const loadedProjects: ProjectItem[] =
     projRes.status === 'fulfilled' && !projRes.value.empty
       ? projRes.value.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<ProjectItem, 'id'>),
         }))
-      : DEFAULT_PORTFOLIO_DATA.projects;
+      : [];
+
+  const legacyRemovedSet = new Set<string>(LEGACY_REMOVED_PROJECT_IDS);
+  const hasShubuhatInFirestore = loadedProjects.some((item) => item.id === 'proj-shubuhat');
+  const rawProjects: ProjectItem[] =
+    loadedProjects.length === 0
+      ? [...DEFAULT_PORTFOLIO_DATA.projects]
+      : hasShubuhatInFirestore
+      ? loadedProjects.filter((item) => !legacyRemovedSet.has(item.id))
+      : [
+          ...DEFAULT_PORTFOLIO_DATA.projects.filter((item) => item.id === 'proj-shubuhat'),
+          ...loadedProjects.filter((item) => !legacyRemovedSet.has(item.id)),
+        ];
+  if (
+    rawProjects.length > 0 &&
+    !rawProjects.some((item) => item.id === 'proj-semdes') &&
+    !hasShubuhatInFirestore
+  ) {
+    const semdesDefault = DEFAULT_PORTFOLIO_DATA.projects.find((item) => item.id === 'proj-semdes');
+    if (semdesDefault) rawProjects.push(semdesDefault);
+  }
+  const shubuhatDefaultUrl =
+    DEFAULT_PORTFOLIO_DATA.projects.find((item) => item.id === 'proj-shubuhat')?.url || '';
+  const projects: ProjectItem[] = rawProjects.map((item) =>
+    item.id === 'proj-shubuhat' && !item.url?.trim() ? { ...item, url: shubuhatDefaultUrl } : item
+  );
+  projects.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const loadedStudioItems: StudioItem[] =
     studioRes.status === 'fulfilled' && !studioRes.value.empty
@@ -285,25 +333,29 @@ export async function saveSiteProfile(profile: SiteProfile) {
   }
 }
 
+function experiencePayload(item: ExperienceItem, orderOverride?: number) {
+  return {
+    company: item.company.slice(0, 160),
+    roleEn: item.roleEn.slice(0, 160),
+    roleAr: item.roleAr.slice(0, 160),
+    durationEn: item.durationEn.slice(0, 80),
+    durationAr: item.durationAr.slice(0, 80),
+    periodLabelEn: (item.periodLabelEn || '').slice(0, 100),
+    periodLabelAr: (item.periodLabelAr || '').slice(0, 100),
+    summaryEn: (item.summaryEn || '').slice(0, 1200),
+    summaryAr: (item.summaryAr || '').slice(0, 1200),
+    sectorEn: (item.sectorEn || '').slice(0, 120),
+    sectorAr: (item.sectorAr || '').slice(0, 120),
+    order: clampOrder(orderOverride ?? item.order),
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function saveExperience(item: ExperienceItem) {
   const id = safeId(item.id);
   const path = `experiences/${id}`;
   try {
-    await setDoc(doc(db, 'experiences', id), {
-      company: item.company.slice(0, 160),
-      roleEn: item.roleEn.slice(0, 160),
-      roleAr: item.roleAr.slice(0, 160),
-      durationEn: item.durationEn.slice(0, 80),
-      durationAr: item.durationAr.slice(0, 80),
-      periodLabelEn: (item.periodLabelEn || '').slice(0, 100),
-      periodLabelAr: (item.periodLabelAr || '').slice(0, 100),
-      summaryEn: (item.summaryEn || '').slice(0, 1200),
-      summaryAr: (item.summaryAr || '').slice(0, 1200),
-      sectorEn: (item.sectorEn || '').slice(0, 120),
-      sectorAr: (item.sectorAr || '').slice(0, 120),
-      order: clampOrder(item.order),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'experiences', id), experiencePayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -318,29 +370,36 @@ export async function deleteExperience(id: string) {
   }
 }
 
+function projectPayload(item: ProjectItem, orderOverride?: number) {
+  return {
+    slug: safeId(item.slug || item.name.toLowerCase()),
+    name: item.name.slice(0, 160),
+    category: item.category,
+    status: item.status,
+    domainLabelEn: (item.domainLabelEn || '').slice(0, 120),
+    domainLabelAr: (item.domainLabelAr || '').slice(0, 120),
+    summaryEn: item.summaryEn.slice(0, 600),
+    summaryAr: item.summaryAr.slice(0, 600),
+    detailsEn: (item.detailsEn || '').slice(0, 3000),
+    detailsAr: (item.detailsAr || '').slice(0, 3000),
+    url: (item.url || '').slice(0, 400),
+    imageUrl: (() => {
+      const safeImg = isSafeImageSrc(item.imageUrl);
+      return safeImg.length <= 700000 ? safeImg : '';
+    })(),
+    mockupKey: (item.mockupKey || '').slice(0, 80),
+    techStack: (item.techStack || []).slice(0, 12).map((s) => String(s).slice(0, 50)),
+    featured: Boolean(item.featured),
+    order: clampOrder(orderOverride ?? item.order),
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function saveProject(item: ProjectItem) {
   const id = safeId(item.id);
   const path = `projects/${id}`;
   try {
-    await setDoc(doc(db, 'projects', id), {
-      slug: safeId(item.slug || item.name.toLowerCase()),
-      name: item.name.slice(0, 160),
-      category: item.category,
-      status: item.status,
-      domainLabelEn: (item.domainLabelEn || '').slice(0, 120),
-      domainLabelAr: (item.domainLabelAr || '').slice(0, 120),
-      summaryEn: item.summaryEn.slice(0, 600),
-      summaryAr: item.summaryAr.slice(0, 600),
-      detailsEn: (item.detailsEn || '').slice(0, 3000),
-      detailsAr: (item.detailsAr || '').slice(0, 3000),
-      url: (item.url || '').slice(0, 400),
-      imageUrl: (item.imageUrl || '').slice(0, 500),
-      mockupKey: (item.mockupKey || '').slice(0, 80),
-      techStack: (item.techStack || []).slice(0, 12).map((s) => String(s).slice(0, 50)),
-      featured: Boolean(item.featured),
-      order: clampOrder(item.order),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'projects', id), projectPayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -355,23 +414,35 @@ export async function deleteProject(id: string) {
   }
 }
 
+function studioItemPayload(item: StudioItem, orderOverride?: number) {
+  return {
+    titleEn: item.titleEn.slice(0, 160),
+    titleAr: item.titleAr.slice(0, 160),
+    category: item.category,
+    mediaType: item.mediaType,
+    mediaUrl: (() => {
+      const raw = (item.mediaUrl || '').trim();
+      if (!raw) return '';
+      if (item.mediaType === 'image') {
+        const safeImg = isSafeImageSrc(raw);
+        return safeImg.length <= 700000 ? safeImg : '';
+      }
+      return raw.slice(0, 500);
+    })(),
+    captionEn: (item.captionEn || '').slice(0, 1500),
+    captionAr: (item.captionAr || '').slice(0, 1500),
+    studyKey: (item.studyKey || '').slice(0, 80),
+    featured: Boolean(item.featured),
+    order: clampOrder(orderOverride ?? item.order),
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function saveStudioItem(item: StudioItem) {
   const id = safeId(item.id);
   const path = `studioItems/${id}`;
   try {
-    await setDoc(doc(db, 'studioItems', id), {
-      titleEn: item.titleEn.slice(0, 160),
-      titleAr: item.titleAr.slice(0, 160),
-      category: item.category,
-      mediaType: item.mediaType,
-      mediaUrl: (item.mediaUrl || '').slice(0, 500),
-      captionEn: (item.captionEn || '').slice(0, 1500),
-      captionAr: (item.captionAr || '').slice(0, 1500),
-      studyKey: (item.studyKey || '').slice(0, 80),
-      featured: Boolean(item.featured),
-      order: clampOrder(item.order),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'studioItems', id), studioItemPayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -386,19 +457,23 @@ export async function deleteStudioItem(id: string) {
   }
 }
 
+function skillPayload(item: SkillItem, orderOverride?: number) {
+  return {
+    group: item.group,
+    labelEn: item.labelEn.slice(0, 120),
+    labelAr: item.labelAr.slice(0, 120),
+    noteEn: (item.noteEn || '').slice(0, 400),
+    noteAr: (item.noteAr || '').slice(0, 400),
+    order: clampOrder(orderOverride ?? item.order),
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function saveSkill(item: SkillItem) {
   const id = safeId(item.id);
   const path = `skills/${id}`;
   try {
-    await setDoc(doc(db, 'skills', id), {
-      group: item.group,
-      labelEn: item.labelEn.slice(0, 120),
-      labelAr: item.labelAr.slice(0, 120),
-      noteEn: (item.noteEn || '').slice(0, 400),
-      noteAr: (item.noteAr || '').slice(0, 400),
-      order: clampOrder(item.order),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'skills', id), skillPayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -413,23 +488,64 @@ export async function deleteSkill(id: string) {
   }
 }
 
+function socialLinkPayload(item: SocialLink, orderOverride?: number) {
+  return {
+    platform: item.platform.slice(0, 60),
+    labelEn: item.labelEn.slice(0, 80),
+    labelAr: item.labelAr.slice(0, 80),
+    url: (item.url || '').slice(0, 400),
+    handle: (item.handle || '').slice(0, 120),
+    visible: Boolean(item.visible),
+    order: clampOrder(orderOverride ?? item.order),
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function saveSocialLink(item: SocialLink) {
   const id = safeId(item.id);
   const path = `socialLinks/${id}`;
   try {
-    await setDoc(doc(db, 'socialLinks', id), {
-      platform: item.platform.slice(0, 60),
-      labelEn: item.labelEn.slice(0, 80),
-      labelAr: item.labelAr.slice(0, 80),
-      url: (item.url || '').slice(0, 400),
-      handle: (item.handle || '').slice(0, 120),
-      visible: Boolean(item.visible),
-      order: clampOrder(item.order),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'socialLinks', id), socialLinkPayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+async function commitOrderedBatch<T extends { id: string }>(
+  collectionName: string,
+  items: T[],
+  buildPayload: (item: T, nextOrder: number) => Record<string, unknown>
+) {
+  try {
+    const batch = writeBatch(db);
+    items.forEach((item, index) => {
+      const id = safeId(item.id);
+      batch.set(doc(db, collectionName, id), buildPayload(item, index + 1));
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, collectionName);
+  }
+}
+
+export async function reorderExperiences(items: ExperienceItem[]) {
+  await commitOrderedBatch('experiences', items, experiencePayload);
+}
+
+export async function reorderProjects(items: ProjectItem[]) {
+  await commitOrderedBatch('projects', items, projectPayload);
+}
+
+export async function reorderStudioItems(items: StudioItem[]) {
+  await commitOrderedBatch('studioItems', items, studioItemPayload);
+}
+
+export async function reorderSkills(items: SkillItem[]) {
+  await commitOrderedBatch('skills', items, skillPayload);
+}
+
+export async function reorderSocialLinks(items: SocialLink[]) {
+  await commitOrderedBatch('socialLinks', items, socialLinkPayload);
 }
 
 export async function deleteSocialLink(id: string) {
@@ -512,4 +628,5 @@ export async function seedBaselineToFirestore() {
     ...DEFAULT_PORTFOLIO_DATA.skills.map((item) => saveSkill(item)),
     ...DEFAULT_PORTFOLIO_DATA.socialLinks.map((item) => saveSocialLink(item)),
   ]);
+  await Promise.allSettled(LEGACY_REMOVED_PROJECT_IDS.map((id) => deleteProject(id)));
 }
