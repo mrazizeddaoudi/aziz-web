@@ -236,6 +236,7 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
 
   const legacyRemovedSet = new Set<string>(LEGACY_REMOVED_PROJECT_IDS);
   const hasShubuhatInFirestore = loadedProjects.some((item) => item.id === 'proj-shubuhat');
+  const hasBookInFirestore = loadedProjects.some((item) => item.id === 'proj-rihlat-al-khulud');
   const rawProjects: ProjectItem[] =
     loadedProjects.length === 0
       ? [...DEFAULT_PORTFOLIO_DATA.projects]
@@ -245,6 +246,12 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
           ...DEFAULT_PORTFOLIO_DATA.projects.filter((item) => item.id === 'proj-shubuhat'),
           ...loadedProjects.filter((item) => !legacyRemovedSet.has(item.id)),
         ];
+  if (loadedProjects.length > 0 && !hasBookInFirestore) {
+    const bookDefault = DEFAULT_PORTFOLIO_DATA.projects.find(
+      (item) => item.id === 'proj-rihlat-al-khulud'
+    );
+    if (bookDefault) rawProjects.push(bookDefault);
+  }
   if (
     rawProjects.length > 0 &&
     !rawProjects.some((item) => item.id === 'proj-semdes') &&
@@ -255,9 +262,17 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
   }
   const shubuhatDefaultUrl =
     DEFAULT_PORTFOLIO_DATA.projects.find((item) => item.id === 'proj-shubuhat')?.url || '';
-  const projects: ProjectItem[] = rawProjects.map((item) =>
-    item.id === 'proj-shubuhat' && !item.url?.trim() ? { ...item, url: shubuhatDefaultUrl } : item
-  );
+  const bookDefaultUrl =
+    DEFAULT_PORTFOLIO_DATA.projects.find((item) => item.id === 'proj-rihlat-al-khulud')?.url || '';
+  const projects: ProjectItem[] = rawProjects.map((item) => {
+    if (item.id === 'proj-shubuhat' && !item.url?.trim()) {
+      return { ...item, url: shubuhatDefaultUrl };
+    }
+    if (item.id === 'proj-rihlat-al-khulud' && !item.url?.trim()) {
+      return { ...item, url: bookDefaultUrl };
+    }
+    return item;
+  });
   projects.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const loadedStudioItems: StudioItem[] =

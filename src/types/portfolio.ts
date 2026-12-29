@@ -97,6 +97,7 @@ export interface ProjectGalleryImage {
   titleAr: string;
   captionEn: string;
   captionAr: string;
+  orientation?: 'landscape' | 'portrait';
 }
 
 export interface StudioItem {

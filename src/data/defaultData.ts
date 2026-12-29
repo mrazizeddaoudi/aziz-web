@@ -96,8 +96,72 @@ export const SHUBUHAT_GALLERY: ProjectGalleryImage[] = [
   },
 ];
 
+export const RIHLAT_AL_KHULUD_GALLERY: ProjectGalleryImage[] = [
+  {
+    src: '/assets/aistudio/The-Journey-of-Eternity_280fe64b.jpg',
+    titleAr: 'الغلاف الأمامي للكتاب',
+    titleEn: 'Front Cover',
+    captionAr:
+      'غلاف كتاب «رحلة الخلود من الدنيا إلى الآخرة» — تأليف عزيز الداودي، الطبعة الأولى 2026، صادر عن مكتبة الكتاب العربي (ArabBook.com).',
+    captionEn:
+      'Front cover of "The Journey of Eternity: From This World to the Hereafter" by Aziz Eddaoudi — First Edition 2026, published on ArabBook.com.',
+    orientation: 'portrait',
+  },
+  {
+    src: '/assets/aistudio/back-The-Journey-of-Eternit_7b95685d.jpg',
+    titleAr: 'الغلاف الخلفي وكلمة المؤلف',
+    titleEn: 'Back Cover & Author Note',
+    captionAr:
+      'كلمة المؤلف على الغلاف الخلفي مع رمز الوصول المباشر (QR) لصفحة الكتاب على مكتبة الكتاب العربي.',
+    captionEn:
+      'Back cover featuring the author’s concise note alongside the direct QR code linking to the book page on ArabBook.com.',
+    orientation: 'portrait',
+  },
+  {
+    src: '/assets/aistudio/i_Page_1_e5d885e1.jpg',
+    titleAr: 'فهرس المحتويات — صفحة 360',
+    titleEn: 'Table of Contents — Page 360',
+    captionAr:
+      'يضم التقديم (ص 5) والمقدمة (ص 8) وبداية فصل «إلى أين المسير» (ص 13–33) حول ميزان القلب والإيمان بالغيب والبشرى عند الاحتضار.',
+    captionEn:
+      'Covers the Foreword (p. 5), Introduction (p. 8), and opening chapter "Where Are We Headed?" (pp. 13–33) exploring the balance of the heart, faith in the unseen, and glad tidings.',
+    orientation: 'portrait',
+  },
+  {
+    src: '/assets/aistudio/i_Page_2_6ea7d5e3.jpg',
+    titleAr: 'فهرس المحتويات — صفحة 361',
+    titleEn: 'Table of Contents — Page 361',
+    captionAr:
+      'محاور «بداية الرحلة إلى الآخرة» (ص 34–47): تبديد مخاوف الموت، مشهد الاحتضار، لحظة خروج الروح، والصعود إلى السماوات.',
+    captionEn:
+      'Topics under "The Beginning of the Journey" (pp. 34–47): dispelling fears of death, the farewell moment, departure of the soul, and ascent through the heavens.',
+    orientation: 'portrait',
+  },
+  {
+    src: '/assets/aistudio/i_Page_3_516b9b58.jpg',
+    titleAr: 'فهرس المحتويات — صفحة 362',
+    titleEn: 'Table of Contents — Page 362',
+    captionAr:
+      'فصول: «حضور الروح لمشهد الجنازة» (ص 48–55)، و«طمأنينة روح المؤمن في القبر» (ص 57–63)، و«القبر محطة من محطات عالم البرزخ» (ص 64–67).',
+    captionEn:
+      'Chapters covering the soul witnessing the funeral (pp. 48–55), serenity of the believer in the grave (pp. 57–63), and the grave as a station of Barzakh (pp. 64–67).',
+    orientation: 'portrait',
+  },
+  {
+    src: '/assets/aistudio/i_Page_4_4155815c.jpg',
+    titleAr: 'فهرس المحتويات — صفحة 363',
+    titleEn: 'Table of Contents — Page 363',
+    captionAr:
+      'متابعة عالم البرزخ (ص 68–72)، وفصل «كيف يكرم الله عبده المؤمن» (ص 73–95)، وفصل «أشراط الساعة والحكمة من ذكرها» (ص 96–105).',
+    captionEn:
+      'Continuation of Barzakh reflections (pp. 68–72), "How God Honors the Believing Servant" (pp. 73–95), and "Signs of the Hour and the Wisdom Behind Them" (pp. 96–105).',
+    orientation: 'portrait',
+  },
+];
+
 export const PROJECT_GALLERIES: Record<string, ProjectGalleryImage[]> = {
   shubuhat: SHUBUHAT_GALLERY,
+  'rihlat-al-khulud': RIHLAT_AL_KHULUD_GALLERY,
 };
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
@@ -244,6 +308,29 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       order: 1,
     },
     {
+      id: 'proj-rihlat-al-khulud',
+      slug: 'rihlat-al-khulud',
+      name: 'رحلة الخلود — The Journey of Eternity',
+      category: 'creative',
+      status: 'Launched',
+      domainLabelEn: 'Authored Book · First Edition 2026',
+      domainLabelAr: 'كتاب مؤلَّف · الطبعة الأولى 2026',
+      summaryEn:
+        'A reflective faith-based book by Aziz Eddaoudi, featuring reflections by Dr. Hatem Abdelazim — guiding the heart through the stations of the Hereafter as a living blueprint for daily awareness and purpose.',
+      summaryAr:
+        'هل سألت نفسك يوماً: إلى أين أمضي؟ وسط صخب الحياة وفتنة الانشغال، يأتي كتاب “رحلة الخلود من الدنيا إلى الآخرة” للمؤلف عزيز الداودي، بمشاركة تأملات الدكتور حاتم عبد العظيم، ليكون البوصلة التي تعيد قلبك إلى موضعه الصحيح.',
+      detailsEn:
+        'Author: Aziz Eddaoudi\nWith reflections by: Dr. Hatem Abdelazim\nEdition: First Edition — 2026\nLibrary: Arab Book Library (ArabBook.com)\n\nHave you ever paused to ask yourself: Where am I heading? Amid the noise of daily life and constant distraction, "The Journey of Eternity: From This World to the Hereafter" arrives as a compass to bring the heart back to its true center.\n\nThis book is not merely a narration of unseen scenes or the stations of Resurrection—it is an invitation to awakening and reclaimed consciousness. It guides the reader along a balanced spiritual path resting between an awe that awakens and a hope that carries you forward. Through its pages, the Hereafter reveals itself not as a distant world, but as an extension of everyday choices.\n\nFrom the Signs of the Hour to Resurrection, the Gathering, the Scale, Paradise, and the Fire, the book pairs sobering reflections with a wide horizon of mercy and hope—turning the aspiration of Paradise into an intentional life project.',
+      detailsAr:
+        'المؤلف: عزيز الداودي\nبمشاركة تأملات: الدكتور حاتم عبد العظيم\nالطبعة: الأولى — 2026\nالناشر: مكتبة الكتاب العربي (ArabBook.com)\n\nهل سألت نفسك يوماً: إلى أين أمضي؟ وسط صخب الحياة وفتنة الانشغال، يأتي كتاب “رحلة الخلود من الدنيا إلى الآخرة” للمؤلف عزيز الداودي، بمشاركة تأملات الدكتور حاتم عبد العظيم، ليكون البوصلة التي تعيد قلبك إلى موضعه الصحيح.\n\nهذا الكتاب ليس مجرد سرد لمشاهد الغيب أو محطات القيامة، بل هو دعوة لليقظة واسترداد الوعي. يأخذك المؤلف في رحلة إيمانية متزنة، تضعك في المساحة الدقيقة بين خوفٍ يوقظك ورجاءٍ يحملك. ستكتشف من خلال صفحاته أن الآخرة ليست عالماً منفصلاً، بل هي امتداد لقراراتك اليومية؛ فالصراط الذي ستمشي عليه غداً يبدأ من خطواتك اليوم، والنور الذي سينفعك هناك يُصنع الآن.\n\nمن علامات الساعة وانهدام العالم، إلى البعث والحشر والميزان، وصولاً إلى نعيم الجنة وأهوال النار؛ ستجد مشاهد تهز النفس وتخلعها من أوهامها، لكنها تفتح لك باباً واسعاً من الرحمة والرجاء. إن كنت تبحث عن تحويل “دخول الجنة” من أمنية مؤجلة إلى مشروع حياة متكامل، فهذا الكتاب هو دليلك لتبدأ الرحلة نحو الحقيقة الكبرى.. رحلة الخلود.',
+      url: 'https://www.arabbook.com/books/%d8%b1%d8%ad%d9%84%d8%a9-%d8%a7%d9%84%d8%ae%d9%84%d9%88%d8%af/',
+      imageUrl: '/assets/aistudio/The-Journey-of-Eternity_280fe64b.jpg',
+      mockupKey: 'rihlat-al-khulud',
+      techStack: ['Aziz Eddaoudi', 'Dr. Hatem Abdelazim', 'First Edition 2026', 'ArabBook.com'],
+      featured: true,
+      order: 2,
+    },
+    {
       id: 'proj-semdes',
       slug: 'semdes',
       name: 'Semdes',
@@ -264,7 +351,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       mockupKey: 'semdes',
       techStack: ['Digital Products', 'Storefront Design', 'Content'],
       featured: true,
-      order: 2,
+      order: 3,
     },
   ],
   studioItems: [

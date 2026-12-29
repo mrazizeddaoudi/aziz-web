@@ -68,6 +68,25 @@ export const ProjectMockupVisual: React.FC<{ mockupKey: string; name: string }> 
         </div>
       );
 
+    case 'rihlat-al-khulud':
+      return (
+        <div className="relative h-full w-full bg-[#0E2B24] p-6 flex flex-col justify-between overflow-hidden">
+          <div className="moroccan-lattice absolute inset-0 opacity-20" />
+          <div className="relative z-10 flex items-center justify-between text-[11px] text-[#D4BA87] font-tabular">
+            <span>AUTHORED BOOK</span>
+            <span>2026 EDITION</span>
+          </div>
+          <div className="relative z-10 my-4 flex flex-col items-center justify-center text-center gap-2">
+            <p className="font-editorial text-2xl text-[#F5F0E6]">رحلة الخلود</p>
+            <p className="text-xs text-[#D4BA87]">من الدنيا إلى الآخرة</p>
+          </div>
+          <div className="relative z-10 flex items-center justify-between border-t border-[#B99A62]/25 pt-3">
+            <span className="font-editorial text-base text-[#F5F0E6] truncate pe-2">{name}</span>
+            <MoroccanStarIcon size={14} className="text-[#B99A62] shrink-0" />
+          </div>
+        </div>
+      );
+
     case 'proteinplaces':
       return (
         <div className="relative h-full w-full bg-[#123C32] p-6 flex flex-col justify-between overflow-hidden">

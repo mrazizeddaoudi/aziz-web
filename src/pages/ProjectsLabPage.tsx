@@ -1,6 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  X,
+} from 'lucide-react';
 import { Language, PageRoute, PortfolioData, ProjectCategory, ProjectItem } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { PROJECT_GALLERIES } from '../data/defaultData';
@@ -95,6 +103,8 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
   if (activeProject) {
     const confirmedUrl = safeHref(activeProject.url);
     const activeLightboxItem = lightboxIndex !== null ? activeGallery[lightboxIndex] : null;
+    const isBookProject = activeProject.slug === 'rihlat-al-khulud';
+    const hasPortraitGallery = activeGallery.some((item) => item.orientation === 'portrait');
     const detailText = (isRtl ? activeProject.detailsAr : activeProject.detailsEn)
       .replace(
         /\s*Status can be updated from the Admin Dashboard once public launch is confirmed\.?/gi,
@@ -123,15 +133,21 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
             transition={{ duration: 0.55 }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
           >
-            <div className="lg:col-span-7">
-              <div className="border border-[#123C32]/15 bg-[#FAF7F1] p-2">
+            <div className={isBookProject ? 'lg:col-span-5' : 'lg:col-span-7'}>
+              <div
+                className={`border border-[#123C32]/15 p-2 ${
+                  isBookProject ? 'bg-[#0E2B24] max-w-md mx-auto' : 'bg-[#FAF7F1]'
+                }`}
+              >
                 {activeProject.imageUrl ? (
                   <button
                     type="button"
                     onClick={() => activeGallery.length > 0 && setLightboxIndex(0)}
-                    className={`aspect-[16/9] w-full overflow-hidden block bg-[#ECE5D8] ${
-                      activeGallery.length > 0 ? 'cursor-zoom-in' : 'cursor-default'
-                    }`}
+                    className={`w-full overflow-hidden block ${
+                      isBookProject
+                        ? 'aspect-[3/4] bg-[#0E2B24]'
+                        : 'aspect-[16/9] bg-[#ECE5D8]'
+                    } ${activeGallery.length > 0 ? 'cursor-zoom-in' : 'cursor-default'}`}
                   >
                     <img
                       src={activeProject.imageUrl}
@@ -150,15 +166,23 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                 )}
               </div>
               {activeGallery.length > 0 && (
-                <p className="mt-2.5 text-xs text-[#777B78]">
-                  {isRtl
+                <p
+                  className={`mt-2.5 text-xs text-[#777B78] ${
+                    isBookProject ? 'text-center' : ''
+                  }`}
+                >
+                  {isBookProject
+                    ? isRtl
+                      ? 'انقر على الغلاف أو أي صفحة أدناه لعرضها بالحجم الكامل.'
+                      : 'Click the cover or any preview page below to inspect full-size.'
+                    : isRtl
                     ? 'انقر على أي صورة لعرضها بالحجم الكامل مع التعليق.'
                     : 'Click any screenshot to inspect it full-size with notes.'}
                 </p>
               )}
             </div>
 
-            <div className="lg:col-span-5 space-y-6">
+            <div className={`${isBookProject ? 'lg:col-span-7' : 'lg:col-span-5'} space-y-6`}>
               <div>
                 <p className="text-xs tracking-[0.16em] text-[#937A4B] uppercase">
                   {isRtl ? activeProject.domainLabelAr : activeProject.domainLabelEn}
@@ -175,18 +199,28 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                 </span>
               </div>
 
-              <p className="text-base text-[#2C3330] leading-relaxed">
-                {isRtl ? activeProject.summaryAr : activeProject.summaryEn}
-              </p>
+              {!isBookProject && (
+                <p className="text-base text-[#2C3330] leading-relaxed">
+                  {isRtl ? activeProject.summaryAr : activeProject.summaryEn}
+                </p>
+              )}
 
-              <div className="space-y-3 text-sm text-[#525754] leading-relaxed whitespace-pre-line">
+              <div
+                className={`space-y-3 text-[#2C3330] leading-relaxed whitespace-pre-line ${
+                  isBookProject ? 'text-sm sm:text-base' : 'text-sm text-[#525754]'
+                }`}
+              >
                 {detailText}
               </div>
 
               {activeProject.techStack && activeProject.techStack.length > 0 && (
                 <div className="pt-2">
                   <p className="text-xs tracking-[0.14em] text-[#777B78] uppercase mb-2">
-                    {t.projects.focusHeading}
+                    {isBookProject
+                      ? isRtl
+                        ? 'بيانات الإصدار'
+                        : 'Edition Details'
+                      : t.projects.focusHeading}
                   </p>
                   <p className="text-sm text-[#123C32]">
                     {activeProject.techStack.join(' · ')}
@@ -200,10 +234,16 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                     href={confirmedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#123C32] px-6 py-3 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors"
+                    className="inline-flex items-center gap-2.5 bg-[#123C32] px-6 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors"
                   >
+                    {isBookProject && <Download size={16} />}
                     <span>
-                      {t.projects.viewProject} · <span dir="ltr">{formatDomainLabel(confirmedUrl)}</span>
+                      {isBookProject
+                        ? isRtl
+                          ? 'تحميل الكتاب'
+                          : 'Download Book'
+                        : t.projects.viewProject}{' '}
+                      · <span dir="ltr">{formatDomainLabel(confirmedUrl)}</span>
                     </span>
                     <ExternalLink size={15} />
                   </a>
@@ -223,54 +263,88 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                 <div>
                   <p className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#937A4B] uppercase mb-2">
                     <MoroccanStarIcon size={11} />
-                    <span>{isRtl ? 'جولة داخل المنصة' : 'Inside the Platform'}</span>
+                    <span>
+                      {isBookProject
+                        ? isRtl
+                          ? 'تصفّح الإصدار'
+                          : 'Inside the Book'
+                        : isRtl
+                        ? 'جولة داخل المنصة'
+                        : 'Inside the Platform'}
+                    </span>
                   </p>
                   <h2 className="font-editorial text-3xl text-[#123C32]">
-                    {isRtl ? 'لقطات من واجهات وأقسام المشروع' : 'Platform Screens & Key Sections'}
+                    {isBookProject
+                      ? isRtl
+                        ? 'الأغلفة وفهرس المحتويات'
+                        : 'Covers & Table of Contents'
+                      : isRtl
+                      ? 'لقطات من واجهات وأقسام المشروع'
+                      : 'Platform Screens & Key Sections'}
                   </h2>
                 </div>
                 <span className="text-xs font-tabular text-[#777B78]">
-                  {activeGallery.length} {isRtl ? 'شاشات موثّقة' : 'screens documented'}
+                  {activeGallery.length}{' '}
+                  {isBookProject
+                    ? isRtl
+                      ? 'صفحات وأغلفة'
+                      : 'covers & pages'
+                    : isRtl
+                    ? 'شاشات موثّقة'
+                    : 'screens documented'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {activeGallery.map((shot, idx) => (
-                  <motion.figure
-                    key={shot.src}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.2) }}
-                    className="group bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors flex flex-col overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      className="aspect-[16/9] w-full bg-[#ECE5D8] border-b border-[#123C32]/10 overflow-hidden cursor-zoom-in"
+              <div
+                className={`grid gap-8 ${
+                  hasPortraitGallery
+                    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                    : 'grid-cols-1 md:grid-cols-2'
+                }`}
+              >
+                {activeGallery.map((shot, idx) => {
+                  const isPortrait = shot.orientation === 'portrait';
+                  return (
+                    <motion.figure
+                      key={shot.src}
+                      initial={{ opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.2) }}
+                      className="group bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors flex flex-col overflow-hidden"
                     >
-                      <img
-                        src={shot.src}
-                        alt={isRtl ? shot.titleAr : shot.titleEn}
-                        loading="lazy"
-                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </button>
-                    <figcaption className="p-5 flex-1 flex flex-col">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="font-editorial text-lg text-[#123C32]">
-                          {isRtl ? shot.titleAr : shot.titleEn}
-                        </h3>
-                        <span className="text-[11px] font-tabular text-[#937A4B] shrink-0">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs sm:text-sm text-[#525754] leading-relaxed">
-                        {isRtl ? shot.captionAr : shot.captionEn}
-                      </p>
-                    </figcaption>
-                  </motion.figure>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        className={`w-full border-b border-[#123C32]/10 overflow-hidden cursor-zoom-in ${
+                          isPortrait
+                            ? 'aspect-[3/4] bg-[#ECE5D8] p-2'
+                            : 'aspect-[16/9] bg-[#ECE5D8]'
+                        }`}
+                      >
+                        <img
+                          src={shot.src}
+                          alt={isRtl ? shot.titleAr : shot.titleEn}
+                          loading="lazy"
+                          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </button>
+                      <figcaption className="p-5 flex-1 flex flex-col">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h3 className="font-editorial text-lg text-[#123C32]">
+                            {isRtl ? shot.titleAr : shot.titleEn}
+                          </h3>
+                          <span className="text-[11px] font-tabular text-[#937A4B] shrink-0">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs sm:text-sm text-[#525754] leading-relaxed">
+                          {isRtl ? shot.captionAr : shot.captionEn}
+                        </p>
+                      </figcaption>
+                    </motion.figure>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -428,6 +502,7 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
             {filteredProjects.map((project, idx) => {
               const confirmedUrl = safeHref(project.url);
               const shotCount = (PROJECT_GALLERIES[project.slug] || []).length;
+              const isBookCard = project.slug === 'rihlat-al-khulud';
               return (
                 <motion.article
                   key={project.id}
@@ -439,14 +514,18 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectProject(project.slug)}
-                    className="h-64 w-full overflow-hidden text-start cursor-pointer bg-[#ECE5D8]"
+                    className={`h-64 w-full overflow-hidden text-start cursor-pointer ${
+                      isBookCard ? 'bg-[#0E2B24] p-3' : 'bg-[#ECE5D8]'
+                    }`}
                   >
                     {project.imageUrl ? (
                       <img
                         src={project.imageUrl}
                         alt={project.name}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${
+                          isBookCard ? 'object-contain' : 'object-cover object-top'
+                        }`}
                       />
                     ) : (
                       <ProjectMockupVisual mockupKey={project.mockupKey} name={project.name} />
@@ -464,7 +543,14 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-tabular">
-                            {shotCount} {isRtl ? 'صور' : 'screens'}
+                            {shotCount}{' '}
+                            {isBookCard
+                              ? isRtl
+                                ? 'صفحات'
+                                : 'pages'
+                              : isRtl
+                              ? 'صور'
+                              : 'screens'}
                           </span>
                         </>
                       )}
