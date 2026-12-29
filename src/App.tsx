@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Language, PageRoute, PortfolioData } from './types/portfolio';
 import { DEFAULT_PORTFOLIO_DATA } from './data/defaultData';
-import { fetchPortfolioData, testConnection } from './lib/firebase';
+import { fetchPortfolioData, recordPageView, testConnection } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoadingScreen } from './components/LoadingScreen';
 import { GeometricCursor } from './components/GeometricCursor';
@@ -20,28 +20,50 @@ import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-function parseHash(): { route: PageRoute; projectSlug: string | null } {
-  const raw = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '').trim();
+const VALID_ROUTES: PageRoute[] = [
+  'about',
+  'journey',
+  'digital',
+  'projects',
+  'studio',
+  'skills',
+  'vision',
+  'contact',
+  'admin',
+];
+
+function parseSegment(rawInput: string): { route: PageRoute; projectSlug: string | null } {
+  let decoded = rawInput;
+  try {
+    decoded = decodeURIComponent(rawInput);
+  } catch {
+    // keep raw string if malformed encoding
+  }
+  const raw = decoded.replace(/^\/+|\/+$/g, '').trim();
   if (!raw || raw === 'home') return { route: 'home', projectSlug: null };
   if (raw.startsWith('projects/')) {
     const slug = raw.slice('projects/'.length).trim();
     return { route: 'projects', projectSlug: slug || null };
   }
-  const validRoutes: PageRoute[] = [
-    'about',
-    'journey',
-    'digital',
-    'projects',
-    'studio',
-    'skills',
-    'vision',
-    'contact',
-    'admin',
-  ];
-  if (validRoutes.includes(raw as PageRoute)) {
+  if (VALID_ROUTES.includes(raw as PageRoute)) {
     return { route: raw as PageRoute, projectSlug: null };
   }
   return { route: 'not-found', projectSlug: null };
+}
+
+function buildPath(route: PageRoute, projectSlug?: string | null): string {
+  if (route === 'home' || route === 'not-found') return '/';
+  if (route === 'projects' && projectSlug) return `/projects/${projectSlug}`;
+  return `/${route}`;
+}
+
+function parseLocation(): { route: PageRoute; projectSlug: string | null } {
+  // Support legacy #/... bookmarks by honoring them on initial read
+  const hash = window.location.hash;
+  if (hash && hash.startsWith('#/')) {
+    return parseSegment(hash.slice(2));
+  }
+  return parseSegment(window.location.pathname);
 }
 
 const SEO_TITLES: Record<PageRoute, { en: string; ar: string }> = {
@@ -158,7 +180,7 @@ export function App() {
     }
   });
 
-  const [{ route, projectSlug }, setNavState] = useState(parseHash);
+  const [{ route, projectSlug }, setNavState] = useState(parseLocation);
   const [data, setData] = useState<PortfolioData>(DEFAULT_PORTFOLIO_DATA);
 
   const loadData = useCallback(async () => {
@@ -171,7 +193,7 @@ export function App() {
     loadData();
   }, [loadData]);
 
-  // Sync HTML dir/lang + persistence + bilingual SEO metadata
+  // Sync HTML dir/lang + persistence + bilingual SEO metadata & canonical URL
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -180,8 +202,17 @@ export function App() {
     } catch {
       // ignore storage restrictions
     }
-    const pageTitle = SEO_TITLES[route][lang];
-    const pageDesc = SEO_DESCRIPTIONS[route][lang];
+    const activeProject =
+      route === 'projects' && projectSlug
+        ? data.projects.find((p) => p.slug === projectSlug)
+        : undefined;
+    const pageTitle = activeProject
+      ? `${activeProject.name} — ${lang === 'ar' ? 'عزيز الداودي' : 'Aziz Eddaoudi'}`
+      : SEO_TITLES[route][lang];
+    const pageDesc = activeProject
+      ? (lang === 'ar' ? activeProject.summaryAr : activeProject.summaryEn) ||
+        SEO_DESCRIPTIONS[route][lang]
+      : SEO_DESCRIPTIONS[route][lang];
     document.title = pageTitle;
 
     const descMeta = document.querySelector('meta[name="description"]');
@@ -190,39 +221,75 @@ export function App() {
     if (ogTitle) ogTitle.setAttribute('content', pageTitle);
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', pageDesc);
-  }, [lang, route]);
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twitterTitle) twitterTitle.setAttribute('content', pageTitle);
+    const twitterDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twitterDesc) twitterDesc.setAttribute('content', pageDesc);
 
-  // Single source of truth for hash navigation and smooth scroll reset
+    const canonicalHref = `${window.location.origin}${
+      route === 'not-found' ? window.location.pathname : buildPath(route, projectSlug)
+    }`;
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalHref);
+    let ogUrl = document.querySelector('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.setAttribute('content', canonicalHref);
+  }, [lang, route, projectSlug, data.projects]);
+
+  // Lightweight cookieless internal pageview tracking (excludes /admin)
   useEffect(() => {
-    const onHashChange = () => {
-      setNavState(parseHash());
+    if (route === 'admin' || route === 'not-found') return;
+    const activePath = buildPath(route, projectSlug);
+    void recordPageView(activePath, lang);
+  }, [route, projectSlug, lang]);
+
+  // Upgrade legacy #/... URLs to clean paths and handle browser Back/Forward
+  useEffect(() => {
+    if (window.location.hash && window.location.hash.startsWith('#/')) {
+      const parsed = parseSegment(window.location.hash.slice(2));
+      const cleanPath =
+        parsed.route === 'not-found'
+          ? `/${window.location.hash.slice(2).replace(/^\/+/, '')}`
+          : buildPath(parsed.route, parsed.projectSlug);
+      window.history.replaceState(null, '', cleanPath);
+      setNavState(parsed);
+    }
+
+    const onPopState = () => {
+      setNavState(parseLocation());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigate = useCallback((nextRoute: PageRoute, nextSlug?: string) => {
-    const hash =
-      nextRoute === 'home'
-        ? '#/'
-        : nextRoute === 'projects' && nextSlug
-        ? `#/projects/${nextSlug}`
-        : `#/${nextRoute}`;
-    if (window.location.hash !== hash) {
-      window.location.hash = hash;
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const nextPath = buildPath(nextRoute, nextSlug);
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (currentPath !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
+      setNavState(parseSegment(nextPath));
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleSelectProject = useCallback((slug: string | null) => {
-    const hash = slug ? `#/projects/${slug}` : '#/projects';
-    if (window.location.hash !== hash) {
-      window.location.hash = hash;
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const nextPath = slug ? `/projects/${slug}` : '/projects';
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (currentPath !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
+      setNavState(parseSegment(nextPath));
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleToggleLang = useCallback(() => {

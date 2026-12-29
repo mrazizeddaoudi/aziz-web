@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Send, CheckCircle2, ExternalLink, MessageCircle, Mail } from 'lucide-react';
 import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { safeHref, submitContactMessage } from '../lib/firebase';
@@ -24,8 +24,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
-  const confirmedSocials = data.socialLinks
-    .filter((s) => s.visible && Boolean(safeHref(s.url, true)))
+  const whatsappLink = data.socialLinks.find(
+    (s) => s.platform.toLowerCase() === 'whatsapp' && s.visible && Boolean(safeHref(s.url))
+  );
+  const emailLink = data.socialLinks.find(
+    (s) => s.platform.toLowerCase() === 'email' && s.visible && Boolean(safeHref(s.url, true))
+  );
+
+  const whatsappHref = safeHref(whatsappLink?.url) || 'https://wa.me/212650136140';
+  const whatsappDisplay = whatsappLink?.handle || '+212 650 136 140';
+  const emailHref = safeHref(emailLink?.url, true) || 'mailto:Mr.azizeddaoudi@gmail.com';
+  const emailDisplay = emailLink?.handle || 'Mr.azizeddaoudi@gmail.com';
+
+  const otherSocials = data.socialLinks
+    .filter((s) => {
+      const p = s.platform.toLowerCase();
+      return p !== 'whatsapp' && p !== 'email' && s.visible && Boolean(safeHref(s.url, true));
+    })
     .map((s) => ({ ...s, href: safeHref(s.url, true) }));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,17 +105,57 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
               {t.contact.subtitle}
             </p>
 
-            <div className="mt-12 pt-8 border-t border-[#123C32]/15">
-              <h2 className="text-xs tracking-[0.16em] text-[#937A4B] uppercase mb-5">
-                {t.contact.socialsTitle}
-              </h2>
-              {confirmedSocials.length === 0 ? (
-                <p className="text-sm text-[#777B78] leading-relaxed">
-                  {t.contact.noSocialsNote}
-                </p>
-              ) : (
+            <div className="mt-10 space-y-3">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-4 bg-[#123C32] px-5 py-4 text-[#F5F0E6] border border-[#123C32] hover:bg-[#1B5245] hover:border-[#B99A62] transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#B99A62]/20 text-[#D4BA87]">
+                    <MessageCircle size={19} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">
+                      {isRtl ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
+                    </p>
+                    <p dir="ltr" className="text-xs text-[#D4BA87] font-tabular text-start mt-0.5">
+                      {whatsappDisplay}
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink size={15} className="text-[#D4BA87] shrink-0" />
+              </a>
+
+              <a
+                href={emailHref}
+                className="group flex items-center justify-between gap-4 bg-[#FAF7F1] px-5 py-4 text-[#123C32] border border-[#123C32]/18 hover:border-[#B99A62] transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#123C32]/8 text-[#123C32]">
+                    <Mail size={19} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">
+                      {isRtl ? 'البريد الإلكتروني' : 'Email Directly'}
+                    </p>
+                    <p dir="ltr" className="text-xs text-[#525754] truncate text-start mt-0.5">
+                      {emailDisplay}
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink size={15} className="text-[#937A4B] shrink-0" />
+              </a>
+            </div>
+
+            {otherSocials.length > 0 && (
+              <div className="mt-10 pt-8 border-t border-[#123C32]/15">
+                <h2 className="text-xs tracking-[0.16em] text-[#937A4B] uppercase mb-5">
+                  {t.contact.socialsTitle}
+                </h2>
                 <div className="space-y-3">
-                  {confirmedSocials.map((s) => {
+                  {otherSocials.map((s) => {
                     const isMailto = s.href.startsWith('mailto:');
                     return (
                       <a
@@ -119,8 +174,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
                     );
                   })}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Right Form */}

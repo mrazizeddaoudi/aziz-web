@@ -145,6 +145,21 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["senderName", "senderEmail", "subject", "body", "status", "createdAt"]
+    },
+    "AnalyticsHit": {
+      "title": "AnalyticsHit",
+      "description": "Cookieless, zero-PII internal pageview event for the private admin analytics dashboard",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^/[a-zA-Z0-9_\\-/]*$" },
+        "device": { "type": "string", "enum": ["mobile", "desktop", "tablet"] },
+        "lang": { "type": "string", "enum": ["en", "ar"] },
+        "referrer": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9.\\-]+$" },
+        "isNewSession": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["day", "path", "device", "lang", "referrer", "isNewSession", "createdAt"]
     }
   },
   "firestore": {
@@ -179,6 +194,10 @@
     "/messages/{messageId}": {
       "schema": { "$ref": "#/entities/ContactMessage" },
       "description": "Private visitor inquiries (public create, admin-only read/update/delete)"
+    },
+    "/analyticsHits/{hitId}": {
+      "schema": { "$ref": "#/entities/AnalyticsHit" },
+      "description": "Privacy-first append-only pageview events (public create, admin-only read/delete)"
     }
   }
 }

@@ -98,9 +98,6 @@ export const DigitalWorldPage: React.FC<DigitalWorldPageProps> = ({ lang, onNavi
               <p className="mt-5 text-base sm:text-lg text-[#F5F0E6]/80 leading-relaxed max-w-2xl">
                 {t.digital.subtitle}
               </p>
-              <p className="mt-6 text-xs text-[#D4BA87]/85 max-w-xl leading-relaxed border-t border-[#B99A62]/25 pt-4">
-                {t.digital.honestyBanner}
-              </p>
             </div>
 
             <div className="lg:col-span-5">

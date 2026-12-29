@@ -145,6 +145,19 @@ export interface ContactMessage {
   createdAt?: Date | null;
 }
 
+export type AnalyticsDevice = 'mobile' | 'desktop' | 'tablet';
+
+export interface AnalyticsHit {
+  id: string;
+  day: string;
+  path: string;
+  device: AnalyticsDevice;
+  lang: Language;
+  referrer: string;
+  isNewSession: boolean;
+  createdAt?: Date | null;
+}
+
 export interface PortfolioData {
   profile: SiteProfile;
   experiences: ExperienceItem[];

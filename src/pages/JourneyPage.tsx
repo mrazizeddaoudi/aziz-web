@@ -126,7 +126,6 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
             <h2 className="font-editorial text-3xl text-[#123C32]">
               {t.journey.timelineTitle}
             </h2>
-            <p className="text-xs text-[#777B78]">{t.journey.honestyNote}</p>
           </div>
 
           <div className="relative">

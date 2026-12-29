@@ -43,11 +43,11 @@ export const TRANSLATIONS = {
       highlight1Title: 'Heavy Machinery Craft',
       highlight1Text: 'Hands-on excavator operation across 5 documented work experiences.',
       highlight2Title: 'Independent Digital Lab',
-      highlight2Text: '10 active concepts, web projects, and marketplace explorations.',
+      highlight2Text: 'Digital products, creative works, and knowledge platforms.',
       highlight3Title: 'Cross-Discipline Thinking',
       highlight3Text: 'Connecting real-world problem solving directly to digital ideas.',
       selectedProjectsTitle: 'Selected Projects',
-      selectedProjectsSub: 'Concepts, prototypes, and digital ventures in progress.',
+      selectedProjectsSub: 'Launched works, active projects, and ideas in progress.',
       viewAllProjects: 'View All Projects',
       quoteLabel: 'Personal Reflection',
       closingTitle: 'Every path starts by breaking ground.',
@@ -71,7 +71,30 @@ export const TRANSLATIONS = {
       snapshotBase: 'Heritage & Base',
       snapshotBaseVal: 'Morocco',
       snapshotApproach: 'Approach',
-      snapshotApproachVal: 'Honest, practical, continuously evolving',
+      snapshotApproachVal: 'Practical, focused, continuously evolving',
+      offerKicker: 'Collaboration & Services',
+      offerTitle: 'What Can I Offer You?',
+      offerSubtitle:
+        'Whether you manage a construction site or need a clean digital presence, here is where we can work together.',
+      offerItems: [
+        {
+          title: 'Excavator Operation & Fieldwork',
+          desc: 'Excavation, earthmoving, ground preparation, and quarry site operations executed with focus and safety awareness.',
+        },
+        {
+          title: 'Simple, Clean Websites',
+          desc: 'Personal portfolios, straightforward business or project pages, and clear Arabic or bilingual interfaces.',
+        },
+        {
+          title: 'Digital Setup & Content',
+          desc: 'Structuring online ideas, preparing clear content, and building practical pages using modern web and AI tools.',
+        },
+        {
+          title: 'Field Media & Creative Direction',
+          desc: 'On-site photography and visual documentation alongside initial creative concepts for new projects.',
+        },
+      ],
+      offerCta: 'Get in Touch',
       nextLink: 'Continue to Professional Journey',
     },
     journey: {
@@ -86,8 +109,7 @@ export const TRANSLATIONS = {
       galleryTitle: 'Machines. Projects. Real Experience.',
       gallerySub:
         'A curated space for equipment, excavation sites, and field photography.',
-      honestyNote:
-        'Only confirmed experience durations are displayed. No unverified dates or certifications are fabricated.',
+      honestyNote: '',
       durationLabel: 'Duration',
       sectorLabel: 'Sector',
       viewMedia: 'Open media',
@@ -99,8 +121,7 @@ export const TRANSLATIONS = {
       title: 'Beyond the Physical World.',
       subtitle:
         'An ongoing journey into technology, digital creation, entrepreneurship, and artificial intelligence.',
-      honestyBanner:
-        'These domains represent active areas of curiosity, hands-on experimentation, practice, and continuous development—not formal certification claims.',
+      honestyBanner: '',
       exploreProjectsBtn: 'Explore Projects Lab',
       exploreSkillsBtn: 'View Skills & Exploration',
       domains: [
@@ -143,7 +164,7 @@ export const TRANSLATIONS = {
       kicker: 'Projects Lab',
       title: 'Experiments, Concepts & Ventures.',
       subtitle:
-        'An honest showcase distinguishing clearly between ideas, works in development, and confirmed launches.',
+        'A curated selection of launched works, active builds, and evolving ideas.',
       filters: {
         all: 'All Projects',
         web: 'Web Projects',
@@ -164,7 +185,7 @@ export const TRANSLATIONS = {
       backToLab: 'Back to Projects Lab',
       statusHeading: 'Current Status',
       focusHeading: 'Focus Areas',
-      urlNotice: 'No confirmed public URL added yet.',
+      urlNotice: 'Link coming soon.',
       emptyCategory: 'No projects in this category yet.',
     },
     studio: {
@@ -195,7 +216,7 @@ export const TRANSLATIONS = {
       kicker: 'Capabilities & Curiosity',
       title: 'Grounded Craft. Expanding Horizons.',
       subtitle:
-        'Presented cleanly without fabricated mastery percentages—distinguishing practical field experience from ongoing digital learning.',
+        'Field experience, digital capabilities, and areas of ongoing curiosity.',
       profTitle: 'Professional Skills',
       profSub: 'Practical field and heavy equipment operations.',
       digTitle: 'Digital Skills & Interests',
@@ -247,8 +268,8 @@ export const TRANSLATIONS = {
       successTitle: 'Message received.',
       successText: 'Thank you for reaching out. Your message has been securely saved for review.',
       errorText: 'Please check all fields and try again.',
-      socialsTitle: 'Confirmed Channels',
-      noSocialsNote: 'Confirmed social links will appear here once published.',
+      socialsTitle: 'Connect Online',
+      noSocialsNote: 'You can reach out directly using the form.',
       sendAnother: 'Send another message',
     },
     footer: {
@@ -287,6 +308,7 @@ export const TRANSLATIONS = {
         skills: 'Skills',
         socials: 'Social Links',
         messages: 'Inbox',
+        analytics: 'Analytics',
       },
       emptyInbox: 'No visitor messages yet.',
     },
@@ -333,11 +355,11 @@ export const TRANSLATIONS = {
       highlight1Title: 'إتقان الآليات الثقيلة',
       highlight1Text: 'خبرة تشغيل ميدانية موثقة عبر 5 محطات مهنية.',
       highlight2Title: 'مختبر مشاريع مستقل',
-      highlight2Text: '10 مشاريع وأفكار وتجارب رقمية ومنصات قيد الاستكشاف.',
+      highlight2Text: 'مشاريع وأعمال رقمية ومنصات معرفية قيد التطوير والإطلاق.',
       highlight3Title: 'تفكير عابر للتخصصات',
       highlight3Text: 'ربط حل المشكلات الميدانية الواقعية بالأفكار الرقمية المبتكرة.',
       selectedProjectsTitle: 'مشاريع مختارة',
-      selectedProjectsSub: 'تصورات ونماذج أولية ومشاريع رقمية قيد البناء والتطوير.',
+      selectedProjectsSub: 'أعمال مُطلَقة ومشاريع وأفكار رقمية قيد التطوير.',
       viewAllProjects: 'عرض جميع المشاريع',
       quoteLabel: 'تأمل شخصي',
       closingTitle: 'كل مسار عظيم يبدأ بحفر الأساس.',
@@ -361,7 +383,30 @@ export const TRANSLATIONS = {
       snapshotBase: 'الجذور والمقر',
       snapshotBaseVal: 'المغرب',
       snapshotApproach: 'المنهج',
-      snapshotApproachVal: 'صادق، عملي، ومتطور باستمرار',
+      snapshotApproachVal: 'عملي، واضح، ومتطور باستمرار',
+      offerKicker: 'التعاون والخدمات',
+      offerTitle: 'ماذا يمكنني أن أقدم لك؟',
+      offerSubtitle:
+        'سواء كنت صاحب شركة أشغال أو لديك مشروع رقمي، هذه أبرز المجالات التي يمكنك طلبها أو التعاون معي فيها.',
+      offerItems: [
+        {
+          title: 'العمل الميداني وتشغيل الحفارات',
+          desc: 'تنفيذ أشغال الحفر وتحريك الأتربة وتهيئة الأرضيات والعمل في أوراش البناء والمحاجر بانضباط ووعي بالسلامة.',
+        },
+        {
+          title: 'تصميم المواقع البسيطة',
+          desc: 'بناء مواقع شخصية وصفحات تعريفية واضحة للشركات أو المشاريع بواجهات عربية أو ثنائية اللغة سهلة التصفح.',
+        },
+        {
+          title: 'المساعدة الرقمية والمحتوى',
+          desc: 'تنظيم الأفكار الرقمية، إعداد المحتوى، وتنسيق الصفحات والأدوات البسيطة بالاستفادة من تقنيات الويب والذكاء الاصطناعي.',
+        },
+        {
+          title: 'التصوير الميداني والأفكار الإبداعية',
+          desc: 'توثيق الأوراش والمشاريع بالصور والفيديو، وصياغة تصورات بصرية أولية للأفكار والمبادرات الجديدة.',
+        },
+      ],
+      offerCta: 'تواصل معي الآن',
       nextLink: 'انتقل إلى المسيرة المهنية',
     },
     journey: {
@@ -376,8 +421,7 @@ export const TRANSLATIONS = {
       galleryTitle: 'آليات. أوراش. خبرة حقيقية.',
       gallerySub:
         'مساحة مخصصة لصور المعدات وأعمال الحفر ومواقع البناء.',
-      honestyNote:
-        'تعرض هذه الصفحة مدد العمل المؤكدة فقط دون اختلاق تواريخ أو شهادات غير متوفرة.',
+      honestyNote: '',
       durationLabel: 'المدة',
       sectorLabel: 'المجال',
       viewMedia: 'عرض المادة',
@@ -389,8 +433,7 @@ export const TRANSLATIONS = {
       title: 'ما وراء العالم المادي.',
       subtitle:
         'رحلة مستمرة نحو التكنولوجيا والإبداع الرقمي وريادة الأعمال والذكاء الاصطناعي.',
-      honestyBanner:
-        'تُعرض هذه المجالات بوصفها مساحات اهتمام وممارسة وتطوير وتجربة مستمرة، وليس بوصفها شهادات خبرة معتمدة في جميع التخصصات.',
+      honestyBanner: '',
       exploreProjectsBtn: 'استكشف مختبر المشاريع',
       exploreSkillsBtn: 'استعرض المهارات والاهتمامات',
       domains: [
@@ -433,7 +476,7 @@ export const TRANSLATIONS = {
       kicker: 'مختبر المشاريع',
       title: 'أفكار وتجارب ومشاريع رقمية.',
       subtitle:
-        'عرض صادق يميّز بوضوح بين الأفكار والمشاريع قيد التطوير والمشاريع المؤكد إطلاقها.',
+        'مجموعة من الأعمال والمشاريع والأفكار الرقمية والإبداعية، بين ما أُطلق وما هو قيد التطوير.',
       filters: {
         all: 'الكل',
         web: 'مشاريع الويب',
@@ -454,7 +497,7 @@ export const TRANSLATIONS = {
       backToLab: 'العودة إلى مختبر المشاريع',
       statusHeading: 'الحالة الحالية',
       focusHeading: 'مجالات التركيز',
-      urlNotice: 'لم يُضف رابط عام مؤكد بعد.',
+      urlNotice: 'الرابط سيكون متاحاً قريباً.',
       emptyCategory: 'لا توجد مشاريع في هذا التصنيف حالياً.',
     },
     studio: {
@@ -485,7 +528,7 @@ export const TRANSLATIONS = {
       kicker: 'القدرات والفضول المعرفي',
       title: 'خبرة راسخة. آفاق متسعة.',
       subtitle:
-        'عرض واضح يخلو من النسب الرقمية الوهمية، ويميّز بدقة بين المهارات الميدانية الفعلية ومجالات التعلّم الرقمي.',
+        'خلاصة المهارات الميدانية والرقمية ومجالات الشغف والتطوّر المستمر.',
       profTitle: 'المهارات المهنية',
       profSub: 'العمليات الميدانية وتشغيل الآليات الثقيلة.',
       digTitle: 'المهارات والاهتمامات الرقمية',
@@ -537,8 +580,8 @@ export const TRANSLATIONS = {
       successTitle: 'تم استلام رسالتك.',
       successText: 'شكراً لتواصلك. تم حفظ رسالتك بأمان لمراجعتها.',
       errorText: 'يرجى التحقق من جميع الحقول والمحاولة مجدداً.',
-      socialsTitle: 'القنوات المؤكدة',
-      noSocialsNote: 'ستظهر روابط الحسابات المؤكدة هنا فور نشرها.',
+      socialsTitle: 'روابط التواصل',
+      noSocialsNote: 'يمكنك التواصل مباشرة عبر النموذج.',
       sendAnother: 'إرسال رسالة أخرى',
     },
     footer: {
@@ -577,6 +620,7 @@ export const TRANSLATIONS = {
         skills: 'المهارات',
         socials: 'الروابط',
         messages: 'الرسائل',
+        analytics: 'الإحصائيات',
       },
       emptyInbox: 'لا توجد رسائل من الزوار حالياً.',
     },

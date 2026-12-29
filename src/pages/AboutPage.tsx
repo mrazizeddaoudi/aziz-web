@@ -127,6 +127,58 @@ export const AboutPage: React.FC<AboutPageProps> = ({ lang, data, onNavigate }) 
 
         <SectionDivider className="my-20" />
 
+        {/* What Can I Offer You? */}
+        <section>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+            <div className="max-w-2xl">
+              <p className="flex items-center gap-2 text-xs tracking-[0.2em] text-[#937A4B] uppercase mb-3">
+                <MoroccanStarIcon size={12} />
+                <span>{t.about.offerKicker}</span>
+              </p>
+              <h2 className="font-editorial text-3xl sm:text-4xl text-[#123C32]">
+                {t.about.offerTitle}
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#525754] leading-relaxed">
+                {t.about.offerSubtitle}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="inline-flex items-center gap-2 self-start sm:self-auto bg-[#123C32] px-6 py-3 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>{t.about.offerCta}</span>
+              <ArrowIcon size={15} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {t.about.offerItems.map((item, idx) => (
+              <motion.article
+                key={item.title}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: idx * 0.05, duration: 0.45 }}
+                className="bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors p-7 flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-tabular text-xs text-[#B99A62]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <MoroccanStarIcon size={11} className="text-[#B99A62]/70" />
+                </div>
+                <h3 className="font-editorial text-2xl text-[#123C32] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#525754] leading-relaxed">{item.desc}</p>
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        <SectionDivider className="my-20" />
+
         {/* My Personal Philosophy */}
         <section>
           <div className="flex items-center gap-3 mb-10">

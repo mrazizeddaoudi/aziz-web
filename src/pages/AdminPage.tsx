@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AnalyticsHit,
   ContactMessage,
   ExperienceItem,
   Language,
@@ -38,7 +39,9 @@ import {
   deleteSkill,
   deleteSocialLink,
   deleteStudioItem,
+  deleteAnalyticsHitsBatch,
   fetchAllSocialLinksForAdmin,
+  fetchAnalyticsHits,
   fetchContactMessages,
   reorderExperiences,
   reorderProjects,
@@ -59,6 +62,7 @@ import {
 } from '../lib/firebase';
 import { isSafeImageDataUrl } from '../lib/imageUpload';
 import { ImageUploadButton } from '../components/ImageUploadButton';
+import { AnalyticsPanel } from '../components/AnalyticsPanel';
 import { AzizLogo } from '../components/AzizLogo';
 
 interface AdminPageProps {
@@ -74,7 +78,8 @@ type AdminTab =
   | 'studio'
   | 'skills'
   | 'socials'
-  | 'messages';
+  | 'messages'
+  | 'analytics';
 
 export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData }) => {
   const t = getTranslations(lang);
@@ -97,6 +102,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
   // Local drafts synced cleanly on data load
   const [profileDraft, setProfileDraft] = useState(data.profile);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [analyticsHits, setAnalyticsHits] = useState<AnalyticsHit[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [adminSocials, setAdminSocials] = useState<SocialLink[]>(data.socialLinks);
   const [studioFilter, setStudioFilter] = useState<'all' | StudioCategory>('all');
 
@@ -171,6 +178,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
       setAuthReady(true);
       if (!currentUser) {
         setMessages([]);
+        setAnalyticsHits([]);
         setAdminSocials([]);
         setActiveTab('profile');
       }
@@ -181,6 +189,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
   const isAuthorized = Boolean(
     user && user.emailVerified && user.email === ADMIN_EMAIL
   );
+
+  const loadAnalytics = async () => {
+    setAnalyticsLoading(true);
+    try {
+      const hits = await fetchAnalyticsHits(500);
+      setAnalyticsHits(hits);
+    } catch {
+      setAnalyticsHits([]);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!authReady || !isAuthorized) return;
@@ -193,6 +213,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
       fetchAllSocialLinksForAdmin()
         .then(setAdminSocials)
         .catch(() => setAdminSocials(data.socialLinks));
+    }
+    if (activeTab === 'analytics') {
+      void loadAnalytics();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, isAuthorized, activeTab]);
@@ -725,6 +748,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
   }
 
   const tabs: { key: AdminTab; label: string }[] = [
+    { key: 'analytics', label: t.admin.tabs.analytics },
     { key: 'profile', label: t.admin.tabs.profile },
     { key: 'experiences', label: t.admin.tabs.experiences },
     { key: 'projects', label: t.admin.tabs.projects },
@@ -1077,7 +1101,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
                 />
                 <input
                   dir="ltr"
-                  placeholder="Confirmed URL (https://...)"
+                  placeholder="Project URL (https://...)"
                   value={newProject.url}
                   onChange={(e) => setNewProject({ ...newProject, url: e.target.value })}
                   className="bg-[#F5F0E6] border border-[#123C32]/20 px-3 py-2 text-sm"
@@ -1595,6 +1619,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ lang, data, onRefreshData 
                 ))
               )}
             </div>
+          )}
+
+          {/* ANALYTICS */}
+          {activeTab === 'analytics' && (
+            <AnalyticsPanel
+              lang={lang}
+              hits={analyticsHits}
+              loading={analyticsLoading}
+              onRefresh={() => void loadAnalytics()}
+              onClearAll={async () => {
+                try {
+                  await deleteAnalyticsHitsBatch(analyticsHits.map((h) => h.id));
+                  setAnalyticsHits([]);
+                  showNotice(lang === 'ar' ? 'تم مسح سجل الإحصائيات.' : 'Analytics log cleared.');
+                } catch {
+                  showNotice(
+                    lang === 'ar' ? 'تعذر مسح الإحصائيات.' : 'Failed to clear analytics.'
+                  );
+                }
+              }}
+            />
           )}
         </div>
       </div>

@@ -19,8 +19,11 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
+  AnalyticsDevice,
+  AnalyticsHit,
   ContactMessage,
   ExperienceItem,
+  Language,
   PortfolioData,
   ProjectItem,
   SiteProfile,
@@ -631,6 +634,126 @@ export async function deleteContactMessage(id: string) {
     await deleteDoc(doc(db, 'messages', cleanId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `messages/${cleanId}`);
+  }
+}
+
+function detectDeviceType(): AnalyticsDevice {
+  const width = window.innerWidth || 1200;
+  if (width < 768) return 'mobile';
+  if (width < 1024) return 'tablet';
+  return 'desktop';
+}
+
+function safeReferrerHost(): string {
+  try {
+    const raw = document.referrer;
+    if (!raw) return 'direct';
+    const parsed = new URL(raw);
+    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    if (!host || host === window.location.hostname.replace(/^www\./i, '').toLowerCase()) {
+      return 'direct';
+    }
+    const cleaned = host.replace(/[^a-z0-9.-]/g, '').slice(0, 80);
+    return cleaned || 'direct';
+  } catch {
+    return 'direct';
+  }
+}
+
+function safeAnalyticsPath(rawPath: string): string {
+  const normalized = (rawPath || '/').replace(/^\/+|\/+$/g, '');
+  const candidate = normalized ? `/${normalized}` : '/';
+  const cleaned = candidate.replace(/[^a-zA-Z0-9_\-/]/g, '-').slice(0, 120);
+  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+}
+
+export async function recordPageView(rawPath: string, lang: Language): Promise<void> {
+  try {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+    if (navigator.webdriver) return;
+    if (/bot|crawler|spider|lighthouse|preview/i.test(navigator.userAgent || '')) return;
+
+    const path = safeAnalyticsPath(rawPath);
+    if (path === '/admin' || path.startsWith('/admin/')) return;
+
+    const now = new Date();
+    const day = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(
+      now.getUTCDate()
+    ).padStart(2, '0')}`;
+
+    let isNewSession = true;
+    try {
+      const sessionKey = 'aziz_va_session';
+      const seenPathsKey = 'aziz_va_paths';
+      if (window.sessionStorage.getItem(sessionKey) === '1') {
+        isNewSession = false;
+      } else {
+        window.sessionStorage.setItem(sessionKey, '1');
+      }
+      const seenRaw = window.sessionStorage.getItem(seenPathsKey) || '';
+      const seenSet = new Set(seenRaw.split(',').filter(Boolean));
+      const dedupeKey = `${day}:${path}`;
+      if (seenSet.has(dedupeKey)) return;
+      seenSet.add(dedupeKey);
+      window.sessionStorage.setItem(seenPathsKey, Array.from(seenSet).slice(-40).join(','));
+    } catch {
+      // sessionStorage unavailable; still record safely without cookies
+    }
+
+    const id = `hit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    await setDoc(doc(db, 'analyticsHits', id), {
+      day,
+      path,
+      device: detectDeviceType(),
+      lang,
+      referrer: safeReferrerHost(),
+      isNewSession,
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Analytics must never interrupt the visitor experience
+  }
+}
+
+export async function fetchAnalyticsHits(maxItems = 500): Promise<AnalyticsHit[]> {
+  const path = 'analyticsHits';
+  try {
+    const q = query(
+      collection(db, path),
+      orderBy('createdAt', 'desc'),
+      limit(Math.min(500, Math.max(1, maxItems)))
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        day: String(data.day || ''),
+        path: String(data.path || '/'),
+        device: (data.device === 'mobile' || data.device === 'tablet'
+          ? data.device
+          : 'desktop') as AnalyticsDevice,
+        lang: (data.lang === 'ar' ? 'ar' : 'en') as Language,
+        referrer: String(data.referrer || 'direct'),
+        isNewSession: Boolean(data.isNewSession),
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : null,
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function deleteAnalyticsHitsBatch(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  try {
+    const batch = writeBatch(db);
+    ids.slice(0, 400).forEach((id) => {
+      batch.delete(doc(db, 'analyticsHits', safeId(id)));
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, 'analyticsHits');
   }
 }
 
