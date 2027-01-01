@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Loader2, Upload, X } from 'lucide-react';
 import { Language } from '../types/portfolio';
 import { compressImageFile, isSafeImageDataUrl } from '../lib/imageUpload';
+import { isSafeImageSrc } from '../lib/firebase';
 
 interface ImageUploadButtonProps {
   lang: Language;
@@ -97,10 +98,10 @@ export const ImageUploadButton: React.FC<ImageUploadButtonProps> = ({
           </span>
         </button>
 
-        {value && (
+        {isSafeImageSrc(value) && (
           <div className="flex items-center gap-2 border border-[#123C32]/15 bg-[#F5F0E6] p-1">
             <img
-              src={value}
+              src={isSafeImageSrc(value)}
               alt=""
               className={`${compact ? 'h-7 w-7' : 'h-9 w-9'} object-cover bg-[#191D1B]`}
             />

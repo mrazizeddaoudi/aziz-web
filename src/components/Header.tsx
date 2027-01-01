@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { AzizLogo } from './AzizLogo';
 import { Language, PageRoute } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
+import { InternalLink } from './InternalLink';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -88,9 +89,9 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-6 px-5 sm:px-8">
           {/* Brand zone */}
-          <button
-            type="button"
-            onClick={() => handleNav('home')}
+          <InternalLink
+            route="home"
+            onNavigate={handleNav}
             className="flex items-center gap-3 shrink-0 cursor-pointer focus-visible:outline-[#B99A62]"
             aria-label="Aziz Eddaoudi Home"
           >
@@ -102,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {t.brand}
             </span>
-          </button>
+          </InternalLink>
 
           {/* Desktop navigation */}
           <nav
@@ -112,10 +113,11 @@ export const Header: React.FC<HeaderProps> = ({
             {navItems.map((item) => {
               const active = currentRoute === item.route;
               return (
-                <button
+                <InternalLink
                   key={item.route}
-                  type="button"
-                  onClick={() => handleNav(item.route)}
+                  route={item.route}
+                  onNavigate={handleNav}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isDarkSurface
                       ? active
@@ -134,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#B99A62]"
                     />
                   )}
-                </button>
+                </InternalLink>
               );
             })}
           </nav>
@@ -202,22 +204,26 @@ export const Header: React.FC<HeaderProps> = ({
                 (item, idx) => {
                   const active = currentRoute === item.route;
                   return (
-                    <motion.button
+                    <motion.div
                       key={item.route}
-                      type="button"
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 * idx, duration: 0.35 }}
-                      onClick={() => handleNav(item.route)}
-                      className={`text-start py-2 font-editorial text-3xl border-b border-[#B99A62]/15 flex items-center justify-between cursor-pointer ${
-                        active ? 'text-[#D4BA87]' : 'text-[#F5F0E6] hover:text-[#D4BA87]'
-                      }`}
                     >
-                      <span>{item.label}</span>
-                      <span className="font-tabular text-xs text-[#B99A62]/70">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </motion.button>
+                      <InternalLink
+                        route={item.route}
+                        onNavigate={handleNav}
+                        aria-current={active ? 'page' : undefined}
+                        className={`text-start py-2 font-editorial text-3xl border-b border-[#B99A62]/15 flex items-center justify-between cursor-pointer ${
+                          active ? 'text-[#D4BA87]' : 'text-[#F5F0E6] hover:text-[#D4BA87]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span className="font-tabular text-xs text-[#B99A62]/70">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </InternalLink>
+                    </motion.div>
                   );
                 }
               )}
@@ -234,13 +240,13 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 {t.nav.langSwitch}
               </button>
-              <button
-                type="button"
-                onClick={() => handleNav('contact')}
+              <InternalLink
+                route="contact"
+                onNavigate={handleNav}
                 className="px-6 py-2.5 text-sm bg-[#B99A62] text-[#123C32] font-semibold cursor-pointer"
               >
                 {t.nav.contact}
-              </button>
+              </InternalLink>
             </div>
           </motion.div>
         )}

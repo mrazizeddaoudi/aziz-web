@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Printer, X, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Language, PageRoute, PortfolioData, StudioItem } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
-import { safeHref } from '../lib/firebase';
+import { isSafeImageSrc, safeHref } from '../lib/firebase';
 import { MoroccanStarIcon, SectionDivider } from '../components/MoroccanMotifs';
 import { AzizLogo } from '../components/AzizLogo';
+import { InternalLink } from '../components/InternalLink';
 
 interface JourneyPageProps {
   lang: Language;
@@ -64,13 +65,13 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
       <div className="no-print mx-auto max-w-[1200px] px-6 sm:px-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.journey.breadcrumb}</span>
         </div>
@@ -252,7 +253,7 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
                     </div>
                   ) : (
                     <img
-                      src={media.mediaUrl}
+                      src={isSafeImageSrc(media.mediaUrl)}
                       alt={isRtl ? media.titleAr : media.titleEn}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -401,14 +402,14 @@ export const JourneyPage: React.FC<JourneyPageProps> = ({ lang, data, onNavigate
                     </a>
                   ) : null}
                 </div>
-              ) : (
+              ) : isSafeImageSrc(selectedMedia.mediaUrl) ? (
                 <img
-                  src={selectedMedia.mediaUrl}
+                  src={isSafeImageSrc(selectedMedia.mediaUrl)}
                   alt={isRtl ? selectedMedia.titleAr : selectedMedia.titleEn}
                   referrerPolicy="no-referrer"
                   className="max-h-[70vh] w-full object-contain bg-[#0B2620]"
                 />
-              )}
+              ) : null}
               <div className="p-6 text-[#F5F0E6] flex items-start justify-between gap-4">
                 <div>
                   <h3 className="font-editorial text-2xl">

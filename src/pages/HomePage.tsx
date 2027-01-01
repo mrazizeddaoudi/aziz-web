@@ -5,7 +5,8 @@ import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { GENERATED_IMAGES } from '../data/defaultData';
 import { MoroccanStarIcon, ProjectMockupVisual, SectionDivider } from '../components/MoroccanMotifs';
-import { safeHref } from '../lib/firebase';
+import { isSafeImageSrc, safeHref } from '../lib/firebase';
+import { InternalLink } from '../components/InternalLink';
 
 function formatDomainLabel(url: string): string {
   try {
@@ -108,21 +109,21 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                 transition={{ duration: 0.6, delay: 0.32 }}
                 className="mt-9 flex flex-wrap items-center gap-4"
               >
-                <button
-                  type="button"
-                  onClick={() => onNavigate('journey')}
+                <InternalLink
+                  route="journey"
+                  onNavigate={onNavigate}
                   className="inline-flex items-center gap-2.5 bg-[#B99A62] px-7 py-3.5 text-sm font-semibold text-[#123C32] hover:bg-[#D4BA87] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{t.home.ctaJourney}</span>
                   <ArrowIcon size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('projects')}
+                </InternalLink>
+                <InternalLink
+                  route="projects"
+                  onNavigate={onNavigate}
                   className="inline-flex items-center gap-2.5 border border-[#F5F0E6]/45 px-7 py-3.5 text-sm font-medium text-[#F5F0E6] hover:border-[#D4BA87] hover:text-[#D4BA87] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{t.home.ctaProjects}</span>
-                </button>
+                </InternalLink>
               </motion.div>
             </div>
 
@@ -265,14 +266,14 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                 <p className="mt-3 text-sm sm:text-base text-[#525754] leading-relaxed flex-1">
                   {t.home.physicalCardText}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('journey')}
+                <InternalLink
+                  route="journey"
+                  onNavigate={onNavigate}
                   className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#123C32] hover:text-[#937A4B] transition-colors cursor-pointer self-start"
                 >
                   <span>{t.home.physicalCardAction}</span>
                   <ArrowIcon size={15} />
-                </button>
+                </InternalLink>
               </div>
             </motion.article>
 
@@ -304,14 +305,14 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                 <p className="mt-3 text-sm sm:text-base text-[#F5F0E6]/80 leading-relaxed flex-1">
                   {t.home.digitalCardText}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('digital')}
+                <InternalLink
+                  route="digital"
+                  onNavigate={onNavigate}
                   className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#D4BA87] hover:text-[#F5F0E6] transition-colors cursor-pointer self-start"
                 >
                   <span>{t.home.digitalCardAction}</span>
                   <ArrowIcon size={15} />
-                </button>
+                </InternalLink>
               </div>
             </motion.article>
           </div>
@@ -328,14 +329,14 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
               </h2>
               <p className="mt-2 text-sm text-[#5E635F]">{t.home.selectedProjectsSub}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('projects')}
+            <InternalLink
+              route="projects"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#123C32] border-b border-[#123C32]/35 pb-1 hover:border-[#B99A62] hover:text-[#937A4B] transition-colors cursor-pointer self-start sm:self-auto"
             >
               <span>{t.home.viewAllProjects}</span>
               <ArrowIcon size={15} />
-            </button>
+            </InternalLink>
           </div>
 
           <div
@@ -355,16 +356,17 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                   transition={{ duration: 0.5, delay: idx * 0.06 }}
                   className="group text-start flex flex-col bg-[#FAF7F1] border border-[#123C32]/12 overflow-hidden hover:border-[#B99A62] transition-colors"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('projects', project.slug)}
+                  <InternalLink
+                    route="projects"
+                    projectSlug={project.slug}
+                    onNavigate={onNavigate}
                     className={`h-60 w-full overflow-hidden block cursor-pointer ${
                       isBookCard ? 'bg-[#0E2B24] p-3' : 'bg-[#ECE5D8]'
                     }`}
                   >
-                    {project.imageUrl ? (
+                    {isSafeImageSrc(project.imageUrl) ? (
                       <img
-                        src={project.imageUrl}
+                        src={isSafeImageSrc(project.imageUrl)}
                         alt={project.name}
                         referrerPolicy="no-referrer"
                         className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${
@@ -374,7 +376,7 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                     ) : (
                       <ProjectMockupVisual mockupKey={project.mockupKey} name={project.name} />
                     )}
-                  </button>
+                  </InternalLink>
                   <div className="p-6 flex flex-1 flex-col">
                     <div className="flex items-center gap-2 text-xs text-[#777B78]">
                       <span>{isRtl ? project.domainLabelAr : project.domainLabelEn}</span>
@@ -390,14 +392,15 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
                       {isRtl ? project.summaryAr : project.summaryEn}
                     </p>
                     <div className="mt-5 pt-4 border-t border-[#123C32]/10 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('projects', project.slug)}
+                      <InternalLink
+                        route="projects"
+                        projectSlug={project.slug}
+                        onNavigate={onNavigate}
                         className="inline-flex flex-1 min-w-[160px] items-center justify-center gap-2 bg-[#123C32] px-4 py-2.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
                       >
                         <span>{t.projects.openProjectPage}</span>
                         <ArrowIcon size={15} />
-                      </button>
+                      </InternalLink>
                       {confirmedUrl && (
                         <a
                           href={confirmedUrl}
@@ -445,14 +448,14 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, data, onNavigate }) =>
             {t.home.closingText}
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <InternalLink
+              route="contact"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2.5 bg-[#123C32] px-8 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
             >
               <span>{t.home.closingCta}</span>
               <ArrowIcon size={16} />
-            </button>
+            </InternalLink>
           </div>
         </div>
       </section>

@@ -29,7 +29,7 @@ export const TRANSLATIONS = {
       introKicker: 'Introduction',
       introTitle: 'Grounded in real work. Open to new frontiers.',
       introBody:
-        'Shaping solid terrain by day and exploring digital concepts beyond it—Aziz Eddaoudi brings field discipline together with curiosity for technology, design, and independent entrepreneurship.',
+        'I shape solid terrain by day and explore digital ideas beyond it—turning practical field discipline into technology, design, and independent projects.',
       dualWorldsTitle: 'Two Worlds. One Mind.',
       physicalCardTitle: 'The Physical World',
       physicalCardText:
@@ -51,7 +51,7 @@ export const TRANSLATIONS = {
       viewAllProjects: 'View All Projects',
       quoteLabel: 'Personal Reflection',
       closingTitle: 'Every path starts by breaking ground.',
-      closingText: 'Explore the journey, inspect the projects lab, or reach out to exchange ideas.',
+      closingText: 'Explore my journey, browse my projects, or reach out so we can exchange ideas and work together.',
       closingCta: 'Start a Conversation',
     },
     about: {
@@ -265,9 +265,16 @@ export const TRANSLATIONS = {
       messagePlaceholder: 'Write your message here (minimum 10 characters)...',
       sendBtn: 'Send Message',
       sendingBtn: 'Sending...',
+      sendWhatsappDirectBtn: 'Send via WhatsApp',
       successTitle: 'Message received.',
       successText: 'Thank you for reaching out. Your message has been securely saved for review.',
+      instantNotifyHint:
+        'For a faster reply, you can also send a copy directly to my WhatsApp or email:',
+      sendCopyWhatsapp: 'Send copy on WhatsApp',
+      sendCopyEmail: 'Send copy by Email',
       errorText: 'Please check all fields and try again.',
+      saveErrorFallback:
+        'Could not save the message right now. Please send it directly using WhatsApp or email:',
       socialsTitle: 'Connect Online',
       noSocialsNote: 'You can reach out directly using the form.',
       sendAnother: 'Send another message',
@@ -341,7 +348,7 @@ export const TRANSLATIONS = {
       introKicker: 'نبذة تعريفية',
       introTitle: 'متجذر في العمل الواقعي. منفتح على آفاق جديدة.',
       introBody:
-        'تشكيل الأرض الصلبة ميدانياً، واستكشاف الأفكار الرقمية خارج الحدود المألوفة—يجمع عزيز الداودي بين الانضباط العملي والشغف بالتكنولوجيا والتصميم وريادة الأعمال المستقلة.',
+        'أشكّل الأرض الصلبة ميدانياً، وأستكشف الأفكار الرقمية خارج الحدود المألوفة؛ أعمل على تحويل الانضباط العملي إلى شغف بالتكنولوجيا والتصميم وريادة الأعمال المستقلة.',
       dualWorldsTitle: 'عالمان. عقل واحد.',
       physicalCardTitle: 'العالم الميداني والعملي',
       physicalCardText:
@@ -363,7 +370,7 @@ export const TRANSLATIONS = {
       viewAllProjects: 'عرض جميع المشاريع',
       quoteLabel: 'تأمل شخصي',
       closingTitle: 'كل مسار عظيم يبدأ بحفر الأساس.',
-      closingText: 'تصفح المسيرة، أو اكتشف مختبر المشاريع، أو تواصل لتبادل الأفكار.',
+      closingText: 'تصفح مسيرتي، أو اكتشف مشاريعي، أو تواصل معي لنتبادل الأفكار ونعمل معاً.',
       closingCta: 'ابدأ محادثة',
     },
     about: {
@@ -577,9 +584,16 @@ export const TRANSLATIONS = {
       messagePlaceholder: 'اكتب رسالتك هنا (10 أحرف على الأقل)...',
       sendBtn: 'إرسال الرسالة',
       sendingBtn: 'جارٍ الإرسال...',
+      sendWhatsappDirectBtn: 'إرسال عبر واتساب',
       successTitle: 'تم استلام رسالتك.',
       successText: 'شكراً لتواصلك. تم حفظ رسالتك بأمان لمراجعتها.',
+      instantNotifyHint:
+        'لردٍ أسرع، يمكنك أيضاً إرسال نسخة من رسالتك مباشرة عبر واتساب أو البريد الإلكتروني:',
+      sendCopyWhatsapp: 'إرسال نسخة عبر واتساب',
+      sendCopyEmail: 'إرسال نسخة عبر البريد',
       errorText: 'يرجى التحقق من جميع الحقول والمحاولة مجدداً.',
+      saveErrorFallback:
+        'تعذّر حفظ الرسالة الآن. يمكنك إرسالها مباشرة عبر واتساب أو البريد الإلكتروني:',
       socialsTitle: 'روابط التواصل',
       noSocialsNote: 'يمكنك التواصل مباشرة عبر النموذج.',
       sendAnother: 'إرسال رسالة أخرى',

@@ -48,6 +48,7 @@ import {
   reorderSkills,
   reorderSocialLinks,
   reorderStudioItems,
+  isSafeImageSrc,
   safeHref,
   saveExperience,
   saveProject,
@@ -2098,9 +2099,9 @@ const StudioItemRowEditor: React.FC<{
             onMoveDown={onMoveDown}
           />
         )}
-        {item.mediaType === 'image' && item.mediaUrl && (
+        {item.mediaType === 'image' && isSafeImageSrc(item.mediaUrl) && (
           <img
-            src={item.mediaUrl}
+            src={isSafeImageSrc(item.mediaUrl)}
             alt={lang === 'ar' ? item.titleAr : item.titleEn}
             loading="lazy"
             referrerPolicy="no-referrer"

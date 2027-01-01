@@ -2,6 +2,7 @@ import React from 'react';
 import { Language, PageRoute } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { AzizLogo } from '../components/AzizLogo';
+import { InternalLink } from '../components/InternalLink';
 
 interface NotFoundPageProps {
   lang: Language;
@@ -20,13 +21,13 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ lang, onNavigate }) 
         {t.notFound.title}
       </h1>
       <p className="mt-4 text-sm text-[#5E635F]">{t.notFound.subtitle}</p>
-      <button
-        type="button"
-        onClick={() => onNavigate('home')}
-        className="mt-8 px-7 py-3 bg-[#123C32] text-[#F5F0E6] text-sm font-medium hover:bg-[#1B5245] transition-colors cursor-pointer"
+      <InternalLink
+        route="home"
+        onNavigate={onNavigate}
+        className="mt-8 inline-block px-7 py-3 bg-[#123C32] text-[#F5F0E6] text-sm font-medium hover:bg-[#1B5245] transition-colors cursor-pointer"
       >
         {t.notFound.homeBtn}
-      </button>
+      </InternalLink>
     </div>
   );
 };

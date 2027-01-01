@@ -37,6 +37,37 @@ service cloud.firestore {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
     }
 
+    function isSafeHttpUrlString(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == '' || val.matches('^https?://[^\\s<>"]+$'));
+    }
+
+    function isSafeHrefString(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == ''
+          || val.matches('^https?://[^\\s<>"]+$')
+          || val.matches('^mailto:[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'));
+    }
+
+    function isSafeMediaUrlString(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == ''
+          || val.matches('^/[^/][a-zA-Z0-9_\\-./%]*$')
+          || val.matches('^https?://[^\\s<>"]+$')
+          || val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isOptionalSafeHttpUrl(data, key, maxLen) {
+      return !(key in data) || isSafeHttpUrlString(data[key], maxLen);
+    }
+
+    function isOptionalSafeMediaUrl(data, key, maxLen) {
+      return !(key in data) || isSafeMediaUrlString(data[key], maxLen);
+    }
+
     function isValidSiteProfile(data) {
       return data.keys().hasAll(['fullNameEn', 'fullNameAr', 'sloganEn', 'sloganAr', 'updatedAt'])
         && data.keys().hasOnly([
@@ -62,8 +93,8 @@ service cloud.firestore {
         && isOptionalString(data, 'quoteAr', 500)
         && isOptionalString(data, 'locationEn', 120)
         && isOptionalString(data, 'locationAr', 120)
-        && isOptionalString(data, 'cvUrlEn', 500)
-        && isOptionalString(data, 'cvUrlAr', 500)
+        && isOptionalSafeHttpUrl(data, 'cvUrlEn', 500)
+        && isOptionalSafeHttpUrl(data, 'cvUrlAr', 500)
         && data.updatedAt is timestamp && data.updatedAt == request.time;
     }
 
@@ -106,10 +137,10 @@ service cloud.firestore {
         && data.summaryAr is string && data.summaryAr.size() <= 600
         && isOptionalString(data, 'detailsEn', 3000)
         && isOptionalString(data, 'detailsAr', 3000)
-        && isOptionalString(data, 'url', 400)
-        && isOptionalString(data, 'imageUrl', 700000)
+        && isOptionalSafeHttpUrl(data, 'url', 400)
+        && isOptionalSafeMediaUrl(data, 'imageUrl', 700000)
         && isOptionalString(data, 'mockupKey', 80)
-        && (!('techStack' in data) || (data.techStack is list && data.techStack.size() <= 12 && (data.techStack.size() == 0 || data.techStack[0] is string)))
+        && (!('techStack' in data) || (data.techStack is list && data.techStack.size() <= 12 && (data.techStack.size() == 0 || (data.techStack[0] is string && data.techStack[0].size() <= 50))))
         && (!('featured' in data) || data.featured is bool)
         && data.order is number && data.order >= 0 && data.order <= 1000
         && data.updatedAt is timestamp && data.updatedAt == request.time;
@@ -125,7 +156,7 @@ service cloud.firestore {
         && data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 160
         && data.category in ['field-media', 'cameraman', 'digital-design', 'apparel', 'branding', 'moroccan-geometry', 'poetry']
         && data.mediaType in ['image', 'video', 'text', 'svg-study']
-        && isOptionalString(data, 'mediaUrl', 700000)
+        && isOptionalSafeMediaUrl(data, 'mediaUrl', 700000)
         && isOptionalString(data, 'captionEn', 1500)
         && isOptionalString(data, 'captionAr', 1500)
         && isOptionalString(data, 'studyKey', 80)
@@ -152,7 +183,7 @@ service cloud.firestore {
         && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60
         && data.labelEn is string && data.labelEn.size() >= 1 && data.labelEn.size() <= 80
         && data.labelAr is string && data.labelAr.size() >= 1 && data.labelAr.size() <= 80
-        && data.url is string && data.url.size() <= 400
+        && isSafeHrefString(data.url, 400)
         && isOptionalString(data, 'handle', 120)
         && data.visible is bool
         && data.order is number && data.order >= 0 && data.order <= 1000
@@ -271,7 +302,7 @@ service cloud.firestore {
 
     // Public confirmed social links
     match /socialLinks/{linkId} {
-      allow get: if isValidId(linkId);
+      allow get: if isValidId(linkId) && (resource.data.visible == true || isAdmin());
       allow list: if resource.data.visible == true || isAdmin();
       allow create: if isValidId(linkId) && isAdmin() && isValidSocialLink(incoming());
       allow update: if isValidId(linkId) && isValidSocialLink(incoming()) && isAdmin()

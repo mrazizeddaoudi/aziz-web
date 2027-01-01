@@ -70,7 +70,7 @@
         "detailsEn": { "type": "string", "maxLength": 3000 },
         "detailsAr": { "type": "string", "maxLength": 3000 },
         "url": { "type": "string", "maxLength": 400 },
-        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 700000 },
         "mockupKey": { "type": "string", "maxLength": 80 },
         "techStack": { "type": "array" },
         "featured": { "type": "boolean" },
@@ -88,10 +88,10 @@
         "titleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
         "category": {
           "type": "string",
-          "enum": ["field-media", "digital-design", "apparel", "branding", "moroccan-geometry", "poetry"]
+          "enum": ["field-media", "cameraman", "digital-design", "apparel", "branding", "moroccan-geometry", "poetry"]
         },
         "mediaType": { "type": "string", "enum": ["image", "video", "text", "svg-study"] },
-        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "mediaUrl": { "type": "string", "maxLength": 700000 },
         "captionEn": { "type": "string", "maxLength": 1500 },
         "captionAr": { "type": "string", "maxLength": 1500 },
         "studyKey": { "type": "string", "maxLength": 80 },
@@ -160,11 +160,19 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["day", "path", "device", "lang", "referrer", "isNewSession", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator UID marker managed out-of-band",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"] }
+      }
     }
   },
   "firestore": {
     "/admins/{adminId}": {
-      "schema": { "$ref": "#/entities/SocialLink" },
+      "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Trusted admin UID whitelist document (managed out-of-band)"
     },
     "/siteConfig/{configId}": {

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { MoroccanStarIcon, SectionDivider } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface SkillsPageProps {
   lang: Language;
@@ -22,13 +23,13 @@ export const SkillsPage: React.FC<SkillsPageProps> = ({ lang, data, onNavigate }
     <div className="bg-[#F5F0E6] pt-28 pb-24 min-h-screen">
       <div className="mx-auto max-w-[1240px] px-6 sm:px-10">
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.skills.breadcrumb}</span>
         </div>

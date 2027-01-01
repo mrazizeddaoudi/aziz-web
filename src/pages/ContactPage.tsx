@@ -5,6 +5,7 @@ import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { safeHref, submitContactMessage } from '../lib/firebase';
 import { MoroccanStarIcon } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface ContactPageProps {
   lang: Language;
@@ -23,6 +24,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [lastSubmitted, setLastSubmitted] = useState<{
+    name: string;
+    email: string;
+    subject: string;
+    body: string;
+  } | null>(null);
 
   const whatsappLink = data.socialLinks.find(
     (s) => s.platform.toLowerCase() === 'whatsapp' && s.visible && Boolean(safeHref(s.url))
@@ -36,6 +45,68 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
   const emailHref = safeHref(emailLink?.url, true) || 'mailto:Mr.azizeddaoudi@gmail.com';
   const emailDisplay = emailLink?.handle || 'Mr.azizeddaoudi@gmail.com';
 
+  const rawWhatsappDigits =
+    whatsappHref.match(/wa\.me\/(\d+)/i)?.[1] || whatsappDisplay.replace(/\D/g, '');
+  const whatsappDigits = /^\d{7,15}$/.test(rawWhatsappDigits)
+    ? rawWhatsappDigits
+    : '212650136140';
+  const rawRecipientEmail = emailHref.replace(/^mailto:/i, '').split('?')[0].trim();
+  const recipientEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rawRecipientEmail)
+    ? rawRecipientEmail
+    : 'Mr.azizeddaoudi@gmail.com';
+
+  const buildFormattedMessage = (payload: {
+    name: string;
+    email: string;
+    subject: string;
+    body: string;
+  }) => {
+    const lines = isRtl
+      ? [
+          'السلام عليكم، رسالة جديدة من موقعك:',
+          payload.name.trim() ? `الاسم: ${payload.name.trim()}` : '',
+          payload.email.trim() ? `البريد: ${payload.email.trim()}` : '',
+          payload.subject.trim() ? `الموضوع: ${payload.subject.trim()}` : '',
+          payload.body.trim() ? `\nالرسالة:\n${payload.body.trim()}` : '',
+        ]
+      : [
+          'Hello, new message from your website:',
+          payload.name.trim() ? `Name: ${payload.name.trim()}` : '',
+          payload.email.trim() ? `Email: ${payload.email.trim()}` : '',
+          payload.subject.trim() ? `Subject: ${payload.subject.trim()}` : '',
+          payload.body.trim() ? `\nMessage:\n${payload.body.trim()}` : '',
+        ];
+    return lines.filter(Boolean).join('\n');
+  };
+
+  const buildWhatsAppSendUrl = (payload: {
+    name: string;
+    email: string;
+    subject: string;
+    body: string;
+  }) => {
+    const hasContent =
+      payload.name.trim() || payload.subject.trim() || payload.body.trim();
+    if (!hasContent) return `https://wa.me/${whatsappDigits}`;
+    const text = buildFormattedMessage(payload).slice(0, 1800);
+    return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(text)}`;
+  };
+
+  const buildEmailSendUrl = (payload: {
+    name: string;
+    email: string;
+    subject: string;
+    body: string;
+  }) => {
+    const mailSubject = payload.subject.trim()
+      ? payload.subject.trim()
+      : isRtl
+      ? 'رسالة جديدة من الموقع'
+      : 'New message from website';
+    const mailBody = buildFormattedMessage(payload).slice(0, 1800);
+    return `mailto:${recipientEmail}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+  };
+
   const otherSocials = data.socialLinks
     .filter((s) => {
       const p = s.platform.toLowerCase();
@@ -46,6 +117,29 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSaveFailed(false);
+
+    // Silent honeypot drop for automated spam bots
+    if (honeypot.trim().length > 0) {
+      setSent(true);
+      return;
+    }
+
+    // Light client-side cooldown (30s) to prevent accidental double-sends or spam floods
+    try {
+      const lastTs = Number(window.sessionStorage.getItem('aziz_contact_last_sent') || '0');
+      if (lastTs > 0 && Date.now() - lastTs < 30_000) {
+        setError(
+          isRtl
+            ? 'يرجى الانتظار قليلاً قبل إرسال رسالة أخرى.'
+            : 'Please wait a moment before sending another message.'
+        );
+        return;
+      }
+    } catch {
+      // sessionStorage unavailable; continue safely
+    }
+
     if (
       name.trim().length < 2 ||
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) ||
@@ -56,21 +150,35 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
       return;
     }
 
+    const submittedPayload = {
+      name: name.trim(),
+      email: email.trim(),
+      subject: subject.trim(),
+      body: body.trim(),
+    };
+
     setSubmitting(true);
     try {
       await submitContactMessage({
-        senderName: name,
-        senderEmail: email,
-        subject,
-        body,
+        senderName: submittedPayload.name,
+        senderEmail: submittedPayload.email,
+        subject: submittedPayload.subject,
+        body: submittedPayload.body,
       });
+      try {
+        window.sessionStorage.setItem('aziz_contact_last_sent', String(Date.now()));
+      } catch {
+        // ignore storage errors
+      }
+      setLastSubmitted(submittedPayload);
       setSent(true);
       setName('');
       setEmail('');
       setSubject('');
       setBody('');
     } catch {
-      setError(t.contact.errorText);
+      setSaveFailed(true);
+      setError(t.contact.saveErrorFallback);
     } finally {
       setSubmitting(false);
     }
@@ -80,13 +188,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
     <div className="bg-[#F5F0E6] pt-28 pb-24 min-h-screen">
       <div className="mx-auto max-w-[1160px] px-6 sm:px-10">
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.contact.breadcrumb}</span>
         </div>
@@ -186,7 +294,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
             className="lg:col-span-7 bg-[#FAF7F1] border border-[#123C32]/15 p-8 sm:p-10"
           >
             {sent ? (
-              <div className="py-12 text-center space-y-4">
+              <div className="py-10 text-center space-y-5">
                 <CheckCircle2 size={40} className="text-[#123C32] mx-auto" />
                 <h2 className="font-editorial text-3xl text-[#123C32]">
                   {t.contact.successTitle}
@@ -194,9 +302,39 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
                 <p className="text-sm text-[#525754] max-w-md mx-auto">
                   {t.contact.successText}
                 </p>
+
+                {lastSubmitted && (
+                  <div className="mt-6 pt-6 border-t border-[#123C32]/12 max-w-md mx-auto space-y-4">
+                    <p className="text-xs text-[#525754] leading-relaxed">
+                      {t.contact.instantNotifyHint}
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                      <a
+                        href={buildWhatsAppSendUrl(lastSubmitted)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 bg-[#123C32] px-5 py-3 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors"
+                      >
+                        <MessageCircle size={16} className="text-[#D4BA87]" />
+                        <span>{t.contact.sendCopyWhatsapp}</span>
+                      </a>
+                      <a
+                        href={buildEmailSendUrl(lastSubmitted)}
+                        className="inline-flex items-center justify-center gap-2 border border-[#123C32]/25 bg-[#F5F0E6] px-5 py-3 text-sm font-medium text-[#123C32] hover:border-[#B99A62] transition-colors"
+                      >
+                        <Mail size={16} className="text-[#937A4B]" />
+                        <span>{t.contact.sendCopyEmail}</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setSent(false)}
+                  onClick={() => {
+                    setSent(false);
+                    setLastSubmitted(null);
+                  }}
                   className="mt-4 px-6 py-2.5 text-sm border border-[#123C32]/30 text-[#123C32] hover:bg-[#123C32] hover:text-[#F5F0E6] transition-colors cursor-pointer"
                 >
                   {t.contact.sendAnother}
@@ -204,6 +342,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                {/* Hidden honeypot field against automated spam bots */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-company-website">Website</label>
+                  <input
+                    id="contact-company-website"
+                    name="company_website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label
@@ -281,16 +432,52 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang, data, onNavigate
                   />
                 </div>
 
-                {error && <p className="text-xs text-red-700">{error}</p>}
+                {error && (
+                  <div className="space-y-3 bg-red-50/80 border border-red-200 px-4 py-3">
+                    <p className="text-xs text-red-700">{error}</p>
+                    {saveFailed && (
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <a
+                          href={buildWhatsAppSendUrl({ name, email, subject, body })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123C32] underline hover:text-[#937A4B]"
+                        >
+                          <MessageCircle size={13} />
+                          <span>{t.contact.sendCopyWhatsapp}</span>
+                        </a>
+                        <a
+                          href={buildEmailSendUrl({ name, email, subject, body })}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123C32] underline hover:text-[#937A4B]"
+                        >
+                          <Mail size={13} />
+                          <span>{t.contact.sendCopyEmail}</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-2.5 bg-[#123C32] px-8 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] disabled:opacity-60 transition-colors cursor-pointer"
-                >
-                  <Send size={15} />
-                  <span>{submitting ? t.contact.sendingBtn : t.contact.sendBtn}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex items-center justify-center gap-2.5 bg-[#123C32] px-8 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    <Send size={15} />
+                    <span>{submitting ? t.contact.sendingBtn : t.contact.sendBtn}</span>
+                  </button>
+
+                  <a
+                    href={buildWhatsAppSendUrl({ name, email, subject, body })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 border border-[#123C32]/25 bg-[#F5F0E6] px-6 py-3.5 text-sm font-medium text-[#123C32] hover:border-[#B99A62] hover:text-[#937A4B] transition-colors"
+                  >
+                    <MessageCircle size={15} className="text-[#123C32]" />
+                    <span>{t.contact.sendWhatsappDirectBtn}</span>
+                  </a>
+                </div>
               </form>
             )}
           </motion.div>

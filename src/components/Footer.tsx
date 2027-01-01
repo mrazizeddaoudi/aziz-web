@@ -6,6 +6,7 @@ import { Language, PageRoute, SocialLink } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { SectionDivider } from './MoroccanMotifs';
 import { safeHref } from '../lib/firebase';
+import { InternalLink } from './InternalLink';
 
 interface FooterProps {
   lang: Language;
@@ -85,14 +86,14 @@ export const Footer: React.FC<FooterProps> = ({ lang, socialLinks, onNavigate })
             </h3>
             <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
               {navLinks.map((link) => (
-                <button
+                <InternalLink
                   key={link.route}
-                  type="button"
-                  onClick={() => onNavigate(link.route)}
+                  route={link.route}
+                  onNavigate={onNavigate}
                   className="text-start text-[#F5F0E6]/80 hover:text-[#D4BA87] transition-colors cursor-pointer"
                 >
                   {link.label}
-                </button>
+                </InternalLink>
               ))}
             </div>
           </div>
@@ -127,13 +128,14 @@ export const Footer: React.FC<FooterProps> = ({ lang, socialLinks, onNavigate })
                   </a>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => onNavigate('admin')}
+              <InternalLink
+                route="admin"
+                onNavigate={onNavigate}
+                rel="nofollow"
                 className="text-xs text-[#F5F0E6]/55 hover:text-[#D4BA87] transition-colors mt-2 cursor-pointer"
               >
                 {t.footer.adminLink}
-              </button>
+              </InternalLink>
             </div>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { Language, PageRoute } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { GENERATED_IMAGES } from '../data/defaultData';
 import { MoroccanStarIcon } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface VisionPageProps {
   lang: Language;
@@ -30,13 +31,13 @@ export const VisionPage: React.FC<VisionPageProps> = ({ lang, onNavigate }) => {
 
         <div className="relative z-10 mx-auto w-full max-w-[1160px] px-6 sm:px-10 pt-36 pb-20">
           <div className="flex items-center gap-2 text-xs text-[#F5F0E6]/70 mb-8">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <InternalLink
+              route="home"
+              onNavigate={onNavigate}
               className="hover:text-[#D4BA87] cursor-pointer"
             >
               {t.nav.home}
-            </button>
+            </InternalLink>
             <span>/</span>
             <span className="text-[#D4BA87]">{t.vision.breadcrumb}</span>
           </div>
@@ -92,14 +93,14 @@ export const VisionPage: React.FC<VisionPageProps> = ({ lang, onNavigate }) => {
           </div>
 
           <div className="mt-16 text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <InternalLink
+              route="contact"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2.5 bg-[#B99A62] px-8 py-3.5 text-sm font-semibold text-[#123C32] hover:bg-[#D4BA87] transition-colors cursor-pointer"
             >
               <span>{t.vision.closingAction}</span>
               <ArrowIcon size={16} />
-            </button>
+            </InternalLink>
           </div>
         </div>
       </section>

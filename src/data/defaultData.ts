@@ -343,9 +343,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       summaryAr:
         'مشروع للمنتجات الرقمية والتجارة الإلكترونية.',
       detailsEn:
-        'Explores packaging useful design assets, guides, and reusable digital resources into a focused storefront.',
+        'We explore packaging useful design assets, guides, and reusable digital resources into a focused storefront.',
       detailsAr:
-        'يستكشف تحويل الموارد والأدلة والأصول الرقمية المفيدة إلى متجر رقمي منظم وواضح.',
+        'نعمل على تحويل الموارد والأدلة والأصول الرقمية المفيدة إلى متجر رقمي منظم وواضح.',
       url: '',
       imageUrl: '',
       mockupKey: 'semdes',

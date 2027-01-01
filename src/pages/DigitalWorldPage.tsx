@@ -5,6 +5,7 @@ import { Language, PageRoute } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { GENERATED_IMAGES } from '../data/defaultData';
 import { MoroccanStarIcon } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface DigitalWorldPageProps {
   lang: Language;
@@ -75,13 +76,13 @@ export const DigitalWorldPage: React.FC<DigitalWorldPageProps> = ({ lang, onNavi
         <div className="moroccan-lattice pointer-events-none absolute inset-0 opacity-25" />
         <div className="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10">
           <div className="flex items-center gap-2 text-xs text-[#F5F0E6]/60 mb-10">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <InternalLink
+              route="home"
+              onNavigate={onNavigate}
               className="hover:text-[#D4BA87] cursor-pointer"
             >
               {t.nav.home}
-            </button>
+            </InternalLink>
             <span>/</span>
             <span className="text-[#D4BA87]">{t.digital.breadcrumb}</span>
           </div>
@@ -148,21 +149,21 @@ export const DigitalWorldPage: React.FC<DigitalWorldPageProps> = ({ lang, onNavi
           </div>
 
           <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#B99A62]/20 pt-10">
-            <button
-              type="button"
-              onClick={() => onNavigate('skills')}
+            <InternalLink
+              route="skills"
+              onNavigate={onNavigate}
               className="text-sm text-[#D4BA87] hover:text-[#F5F0E6] border-b border-[#B99A62]/45 pb-1 cursor-pointer"
             >
               {t.digital.exploreSkillsBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('projects')}
+            </InternalLink>
+            <InternalLink
+              route="projects"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2.5 bg-[#B99A62] px-7 py-3.5 text-sm font-semibold text-[#123C32] hover:bg-[#D4BA87] transition-colors cursor-pointer"
             >
               <span>{t.digital.exploreProjectsBtn}</span>
               <ArrowIcon size={16} />
-            </button>
+            </InternalLink>
           </div>
         </div>
       </section>

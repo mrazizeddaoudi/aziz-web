@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, Play, Camera } from 'lucide-react';
 import { Language, PageRoute, PortfolioData, StudioCategory } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
-import { safeHref } from '../lib/firebase';
+import { isSafeImageSrc, safeHref } from '../lib/firebase';
 import { MoroccanStarIcon, StudioVectorStudy } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface StudioPageProps {
   lang: Language;
@@ -62,13 +63,13 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
     <div className="bg-[#F5F0E6] pt-28 pb-24 min-h-screen">
       <div className="mx-auto max-w-[1280px] px-6 sm:px-10">
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.studio.breadcrumb}</span>
         </div>
@@ -149,10 +150,10 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
               onClick={() => setLightboxIdx(idx)}
               className="group break-inside-avoid w-full text-start block bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors overflow-hidden cursor-pointer"
             >
-              {item.mediaType === 'image' && item.mediaUrl && (
+              {item.mediaType === 'image' && isSafeImageSrc(item.mediaUrl) && (
                 <div className="overflow-hidden bg-[#191D1B]">
                   <img
-                    src={item.mediaUrl}
+                    src={isSafeImageSrc(item.mediaUrl)}
                     alt={isRtl ? item.titleAr : item.titleEn}
                     referrerPolicy="no-referrer"
                     className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
@@ -249,9 +250,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({ lang, data, onNavigate }
               onClick={(e) => e.stopPropagation()}
               className="max-w-4xl w-full bg-[#191D1B] border border-[#B99A62]/30 overflow-hidden"
             >
-              {activeItem.mediaType === 'image' && activeItem.mediaUrl && (
+              {activeItem.mediaType === 'image' && isSafeImageSrc(activeItem.mediaUrl) && (
                 <img
-                  src={activeItem.mediaUrl}
+                  src={isSafeImageSrc(activeItem.mediaUrl)}
                   alt={isRtl ? activeItem.titleAr : activeItem.titleEn}
                   referrerPolicy="no-referrer"
                   className="max-h-[68vh] w-full object-contain bg-[#0B2620]"

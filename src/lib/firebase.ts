@@ -90,8 +90,16 @@ export function handleFirestoreError(
     operationType,
     path,
   };
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  if (import.meta.env.DEV) {
+    console.error('Firestore Error:', JSON.stringify(errInfo));
+  } else {
+    console.error('Firestore Error:', operationType, path || '');
+  }
+  throw new Error(
+    import.meta.env.DEV
+      ? JSON.stringify(errInfo)
+      : errInfo.error || 'Operation could not be completed'
+  );
 }
 
 export async function testConnection() {
@@ -342,8 +350,8 @@ export async function saveSiteProfile(profile: SiteProfile) {
       quoteAr: (profile.quoteAr || '').slice(0, 500),
       locationEn: (profile.locationEn || '').slice(0, 120),
       locationAr: (profile.locationAr || '').slice(0, 120),
-      cvUrlEn: (profile.cvUrlEn || '').slice(0, 500),
-      cvUrlAr: (profile.cvUrlAr || '').slice(0, 500),
+      cvUrlEn: safeHref(profile.cvUrlEn).slice(0, 500),
+      cvUrlAr: safeHref(profile.cvUrlAr).slice(0, 500),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -400,7 +408,7 @@ function projectPayload(item: ProjectItem, orderOverride?: number) {
     summaryAr: item.summaryAr.slice(0, 600),
     detailsEn: (item.detailsEn || '').slice(0, 3000),
     detailsAr: (item.detailsAr || '').slice(0, 3000),
-    url: (item.url || '').slice(0, 400),
+    url: safeHref(item.url).slice(0, 400),
     imageUrl: (() => {
       const safeImg = isSafeImageSrc(item.imageUrl);
       return safeImg.length <= 700000 ? safeImg : '';
@@ -445,7 +453,10 @@ function studioItemPayload(item: StudioItem, orderOverride?: number) {
         const safeImg = isSafeImageSrc(raw);
         return safeImg.length <= 700000 ? safeImg : '';
       }
-      return raw.slice(0, 500);
+      if (item.mediaType === 'video') {
+        return safeHref(raw).slice(0, 500);
+      }
+      return '';
     })(),
     captionEn: (item.captionEn || '').slice(0, 1500),
     captionAr: (item.captionAr || '').slice(0, 1500),
@@ -511,7 +522,7 @@ function socialLinkPayload(item: SocialLink, orderOverride?: number) {
     platform: item.platform.slice(0, 60),
     labelEn: item.labelEn.slice(0, 80),
     labelAr: item.labelAr.slice(0, 80),
-    url: (item.url || '').slice(0, 400),
+    url: safeHref(item.url, true).slice(0, 400),
     handle: (item.handle || '').slice(0, 120),
     visible: Boolean(item.visible),
     order: clampOrder(orderOverride ?? item.order),

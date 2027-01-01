@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { Language, PageRoute, PortfolioData } from '../types/portfolio';
 import { getTranslations } from '../data/translations';
 import { MoroccanStarIcon, SectionDivider } from '../components/MoroccanMotifs';
+import { InternalLink } from '../components/InternalLink';
 
 interface AboutPageProps {
   lang: Language;
@@ -27,13 +28,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ lang, data, onNavigate }) 
       <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.about.breadcrumb}</span>
         </div>
@@ -142,14 +143,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ lang, data, onNavigate }) 
                 {t.about.offerSubtitle}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <InternalLink
+              route="contact"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2 self-start sm:self-auto bg-[#123C32] px-6 py-3 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>{t.about.offerCta}</span>
               <ArrowIcon size={15} />
-            </button>
+            </InternalLink>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -209,14 +210,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ lang, data, onNavigate }) 
           </div>
 
           <div className="mt-14 flex justify-end">
-            <button
-              type="button"
-              onClick={() => onNavigate('journey')}
+            <InternalLink
+              route="journey"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-2.5 bg-[#123C32] px-7 py-3.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
             >
               <span>{t.about.nextLink}</span>
               <ArrowIcon size={16} />
-            </button>
+            </InternalLink>
           </div>
         </section>
       </div>

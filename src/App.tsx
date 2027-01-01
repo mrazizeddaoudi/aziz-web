@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Language, PageRoute, PortfolioData } from './types/portfolio';
 import { DEFAULT_PORTFOLIO_DATA } from './data/defaultData';
-import { fetchPortfolioData, recordPageView, testConnection } from './lib/firebase';
+import { fetchPortfolioData, isSafeImageSrc, recordPageView, testConnection } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoadingScreen } from './components/LoadingScreen';
 import { GeometricCursor } from './components/GeometricCursor';
@@ -19,6 +19,7 @@ import { VisionPage } from './pages/VisionPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { buildRoutePath } from './components/InternalLink';
 
 const VALID_ROUTES: PageRoute[] = [
   'about',
@@ -51,11 +52,7 @@ function parseSegment(rawInput: string): { route: PageRoute; projectSlug: string
   return { route: 'not-found', projectSlug: null };
 }
 
-function buildPath(route: PageRoute, projectSlug?: string | null): string {
-  if (route === 'home' || route === 'not-found') return '/';
-  if (route === 'projects' && projectSlug) return `/projects/${projectSlug}`;
-  return `/${route}`;
-}
+const buildPath = buildRoutePath;
 
 function parseLocation(): { route: PageRoute; projectSlug: string | null } {
   // Support legacy #/... bookmarks by honoring them on initial read
@@ -115,12 +112,12 @@ const SEO_TITLES: Record<PageRoute, { en: string; ar: string }> = {
 
 const SEO_DESCRIPTIONS: Record<PageRoute, { en: string; ar: string }> = {
   home: {
-    en: 'Personal portfolio of Aziz Eddaoudi: professional excavator operator, digital creator, and independent thinker exploring fieldwork and technology.',
-    ar: 'الموقع الشخصي لعزيز الداودي: سائق حفارة محترف وصانع مشاريع رقمية يستكشف تقاطع الخبرة الميدانية والتكنولوجيا.',
+    en: 'I am a professional excavator operator and digital creator building at the intersection of fieldwork and technology.',
+    ar: 'سائق حفارة محترف وصانع مشاريع رقمية؛ أعمل في تقاطع الخبرة الميدانية والتكنولوجيا وأفتح آفاقاً جديدة للإبداع.',
   },
   about: {
-    en: 'Learn more about Aziz Eddaoudi, his background in heavy equipment operations, digital curiosity, and personal philosophy.',
-    ar: 'تعرّف على قصة عزيز الداودي وخبرته الميدانية في تشغيل الآليات الثقيلة وشغفه بالتكنولوجيا وفلسفته الشخصية.',
+    en: 'My story, hands-on background in heavy equipment, passion for technology, and what I can offer you.',
+    ar: 'قصتي وخبرتي الميدانية في تشغيل الآليات الثقيلة، وشغفي بالتكنولوجيا، وما يمكنني أن أقدمه لك.',
   },
   journey: {
     en: 'Documented excavator operator career timeline, field experience gallery, and exportable bilingual CV.',
@@ -147,8 +144,8 @@ const SEO_DESCRIPTIONS: Record<PageRoute, { en: string; ar: string }> = {
     ar: 'رؤية مستقبلية تقوم على النمو المهني والابتكار الرقمي وريادة الأعمال ذات القيمة الحقيقية.',
   },
   contact: {
-    en: 'Reach out to Aziz Eddaoudi for work opportunities, collaborations, or exchanging ideas.',
-    ar: 'تواصل مع عزيز الداودي لفرص العمل أو التعاون أو تبادل الأفكار والمشاريع.',
+    en: 'Reach out to me directly for work opportunities, collaborations, or new ideas.',
+    ar: 'تواصل معي مباشرة لفرص العمل أو التعاون أو لنبني معاً فكرة جديدة.',
   },
   admin: {
     en: 'Private management portal for Aziz Eddaoudi portfolio content.',
@@ -243,6 +240,35 @@ export function App() {
       document.head.appendChild(ogUrl);
     }
     ogUrl.setAttribute('content', canonicalHref);
+
+    const safeProjectImage = activeProject?.imageUrl
+      ? isSafeImageSrc(activeProject.imageUrl)
+      : '';
+    const rawImage = safeProjectImage || '/og-image.jpg';
+    const absoluteImage = /^https?:\/\//i.test(rawImage)
+      ? rawImage
+      : rawImage.startsWith('data:')
+      ? `${window.location.origin}/og-image.jpg`
+      : `${window.location.origin}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
+    const ogImage = document.querySelector('meta[property="og:image"]');
+    if (ogImage) ogImage.setAttribute('content', absoluteImage);
+    const ogImageAlt = document.querySelector('meta[property="og:image:alt"]');
+    if (ogImageAlt) ogImageAlt.setAttribute('content', pageTitle);
+    const twitterImage = document.querySelector('meta[name="twitter:image"]');
+    if (twitterImage) twitterImage.setAttribute('content', absoluteImage);
+    const twitterImageAlt = document.querySelector('meta[name="twitter:image:alt"]');
+    if (twitterImageAlt) twitterImageAlt.setAttribute('content', pageTitle);
+
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.setAttribute('name', 'robots');
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.setAttribute(
+      'content',
+      route === 'admin' || route === 'not-found' ? 'noindex, nofollow, noarchive' : 'index, follow'
+    );
   }, [lang, route, projectSlug, data.projects]);
 
   // Lightweight cookieless internal pageview tracking (excludes /admin)

@@ -13,7 +13,8 @@ import { Language, PageRoute, PortfolioData, ProjectCategory, ProjectItem } from
 import { getTranslations } from '../data/translations';
 import { PROJECT_GALLERIES } from '../data/defaultData';
 import { MoroccanStarIcon, ProjectMockupVisual } from '../components/MoroccanMotifs';
-import { safeHref } from '../lib/firebase';
+import { isSafeImageSrc, safeHref } from '../lib/firebase';
+import { InternalLink } from '../components/InternalLink';
 
 function formatDomainLabel(url: string): string {
   try {
@@ -118,14 +119,14 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
     return (
       <div className="bg-[#F5F0E6] pt-28 pb-24 min-h-screen">
         <div className="mx-auto max-w-[1160px] px-6 sm:px-10">
-          <button
-            type="button"
-            onClick={() => onSelectProject(null)}
+          <InternalLink
+            route="projects"
+            onNavigate={(_route, slug) => onSelectProject(slug || null)}
             className="inline-flex items-center gap-2 text-sm text-[#123C32] hover:text-[#937A4B] mb-10 cursor-pointer"
           >
             <BackIcon size={16} />
             <span>{t.projects.backToLab}</span>
-          </button>
+          </InternalLink>
 
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -139,7 +140,7 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                   isBookProject ? 'bg-[#0E2B24] max-w-md mx-auto' : 'bg-[#FAF7F1]'
                 }`}
               >
-                {activeProject.imageUrl ? (
+                {isSafeImageSrc(activeProject.imageUrl) ? (
                   <button
                     type="button"
                     onClick={() => activeGallery.length > 0 && setLightboxIndex(0)}
@@ -150,7 +151,7 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                     } ${activeGallery.length > 0 ? 'cursor-zoom-in' : 'cursor-default'}`}
                   >
                     <img
-                      src={activeProject.imageUrl}
+                      src={isSafeImageSrc(activeProject.imageUrl)}
                       alt={activeProject.name}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-contain"
@@ -444,13 +445,13 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
       <div className="mx-auto max-w-[1280px] px-6 sm:px-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#777B78] mb-10">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <InternalLink
+            route="home"
+            onNavigate={onNavigate}
             className="hover:text-[#123C32] cursor-pointer"
           >
             {t.nav.home}
-          </button>
+          </InternalLink>
           <span>/</span>
           <span className="text-[#123C32]">{t.projects.breadcrumb}</span>
         </div>
@@ -511,16 +512,17 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                   transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25) }}
                   className="group flex flex-col bg-[#FAF7F1] border border-[#123C32]/12 hover:border-[#B99A62] transition-colors overflow-hidden"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectProject(project.slug)}
-                    className={`h-64 w-full overflow-hidden text-start cursor-pointer ${
+                  <InternalLink
+                    route="projects"
+                    projectSlug={project.slug}
+                    onNavigate={(_route, slug) => onSelectProject(slug || null)}
+                    className={`h-64 w-full overflow-hidden block text-start cursor-pointer ${
                       isBookCard ? 'bg-[#0E2B24] p-3' : 'bg-[#ECE5D8]'
                     }`}
                   >
-                    {project.imageUrl ? (
+                    {isSafeImageSrc(project.imageUrl) ? (
                       <img
-                        src={project.imageUrl}
+                        src={isSafeImageSrc(project.imageUrl)}
                         alt={project.name}
                         referrerPolicy="no-referrer"
                         className={`h-full w-full transition-transform duration-700 group-hover:scale-105 ${
@@ -530,7 +532,7 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                     ) : (
                       <ProjectMockupVisual mockupKey={project.mockupKey} name={project.name} />
                     )}
-                  </button>
+                  </InternalLink>
 
                   <div className="p-6 flex flex-1 flex-col">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#777B78]">
@@ -571,14 +573,15 @@ export const ProjectsLabPage: React.FC<ProjectsLabPageProps> = ({
                     )}
 
                     <div className="mt-5 pt-4 border-t border-[#123C32]/10 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject(project.slug)}
+                      <InternalLink
+                        route="projects"
+                        projectSlug={project.slug}
+                        onNavigate={(_route, slug) => onSelectProject(slug || null)}
                         className="inline-flex flex-1 min-w-[180px] items-center justify-center gap-2 bg-[#123C32] px-5 py-2.5 text-sm font-medium text-[#F5F0E6] hover:bg-[#1B5245] transition-colors cursor-pointer"
                       >
                         <span>{t.projects.openProjectPage}</span>
                         <ForwardIcon size={15} />
-                      </button>
+                      </InternalLink>
 
                       {confirmedUrl && (
                         <a
